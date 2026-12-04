@@ -3,7 +3,7 @@
 (() => {
   const v = document.querySelector('.hero__vid'); if (!v) return;
   const pick = () => {
-    const src = innerWidth / Math.max(1, innerHeight) > 1 ? 'video/portada-h' : 'video/portada-v';
+    const src = innerWidth / Math.max(1, innerHeight) > 1 ? 'video/hero-film-h' : 'video/hero-film-v';
     if (v.dataset.src === src) return;
     v.dataset.src = src; v.poster = src + '.jpg'; v.src = src + '.mp4'; v.play().catch(() => {});
   };

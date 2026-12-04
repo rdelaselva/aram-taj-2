@@ -494,3 +494,5 @@ html:not(#_):not(#__):not(#___):not(#____) .nav-shop__panel{width:max-content;pa
 html:not(#_):not(#__) .menu__panel{background:#f3ece2!important}
 html:not(#_):not(#__) .menu__panel :is(button,a):focus:not(:focus-visible){outline:none}
 html:not(#_):not(#__) .menu__foot{border-top-color:rgba(163,130,63,.22)!important}
+/* Contact: botón Send más largo */
+html:not(#_):not(#__) .ct-send{min-width:210px;justify-content:space-between}
