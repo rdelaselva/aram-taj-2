@@ -162,3 +162,34 @@
   if (document.fonts) document.fonts.ready.then(fit);
   fit();
 })();
+
+/* Menú lateral: Earrings con "+" que abre sus dos secciones (Clip-on, Pierced) */
+(() => {
+  const a = document.querySelector('#menu-shop-cats a[href="shop.html?c=earrings"]');
+  if (!a) return;
+  const li = a.closest('li');
+  li.classList.add('menu__has-sub');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'menu__sub-btn';
+  btn.setAttribute('aria-expanded', 'false');
+  btn.setAttribute('aria-controls', 'menu-earring-types');
+  btn.setAttribute('aria-label', 'Earring types');
+  btn.setAttribute('data-es-attr', 'aria-label:Tipos de arete');
+  btn.innerHTML = '<i aria-hidden="true"></i>';
+  const sub = document.createElement('ul');
+  sub.className = 'menu__subcats';
+  sub.id = 'menu-earring-types';
+  sub.hidden = true;
+  sub.innerHTML = '<li><a href="shop.html?c=earrings"><span data-es="Todos los aretes">All earrings</span></a></li><li><a href="shop.html?c=earrings&t=clip"><span data-es="De clip">Clip-on</span></a></li><li><a href="shop.html?c=earrings&t=pierced"><span data-es="De poste">Pierced</span></a></li>';
+  a.after(btn);
+  li.appendChild(sub);
+  const toggle = e => {
+    if (e) e.preventDefault();
+    const open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    sub.hidden = !open;
+  };
+  btn.addEventListener('click', toggle);
+  a.addEventListener('click', toggle);   // tocar "Earrings" también abre sus secciones (All earrings, Clip-on, Pierced)
+})();
