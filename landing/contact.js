@@ -1,4 +1,4 @@
-/* Contact: el formulario abre WhatsApp con los datos ya escritos para Aram (no se guarda nada en el sitio) */
+/* Contact: el formulario abre el correo con los datos ya escritos para Aram (no se guarda nada en el sitio) */
 (() => {
   const f = document.querySelector('.ct-form'); if (!f) return;
   const msg = f.querySelector('.ct-msg');
@@ -20,8 +20,9 @@
     ];
     if (phone) lines.push((es ? 'Teléfono: ' : 'Phone: ') + phone);
     lines.push('', text);
-    window.open('https://wa.me/447734884545?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
-    msg.textContent = es ? 'Se abrió WhatsApp con tu mensaje listo para enviar.' : 'WhatsApp opened with your message ready to send.';
+    const subject = (es ? 'Contacto desde la página — ' : 'Website contact — ') + name;
+    location.href = 'mailto:vintagebijouxbyaramtaj@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
+    msg.textContent = es ? 'Se abrió tu correo con el mensaje listo para enviar.' : 'Your email app opened with the message ready to send.';
     msg.className = 'ct-msg ok';
   });
 })();
