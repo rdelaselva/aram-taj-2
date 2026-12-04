@@ -379,3 +379,13 @@ html:not(#_):not(#__) .abx__photo{border-radius:0;aspect-ratio:auto;height:90vh;
 @media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
   .ct-grid{grid-template-columns:1fr;gap:48px}
 }
+/* Aretes: Clip-on / Pierced — segunda línea de la barra, solo en Earrings */
+.cp-bar{flex-wrap:wrap}
+.cp-filters{min-width:0;flex:0 1 auto}
+.cp-sub{flex:0 0 100%;order:9;display:flex;gap:26px;padding:2px 0 0 16px}
+.cp-sub[hidden]{display:none}
+html:not(#_):not(#__) .cp-sub button{font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute2);padding:6px 0 5px;border-bottom:1px solid transparent;background:none;cursor:pointer;transition:color .3s,border-color .3s}
+html:not(#_):not(#__) .cp-sub button:hover{color:var(--ink)}
+html:not(#_):not(#__) .cp-sub button[aria-selected="true"]{color:#a3823f;border-color:#a3823f}
+.cp-sub sup{display:none}
+@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){.cp-sub{padding-left:13px;gap:22px}}

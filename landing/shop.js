@@ -35,6 +35,13 @@ if (!CATS.some(c => c.id === current)) current = 'all';
 const sigEl = document.getElementById('cp-sig');
 let sig = new URLSearchParams(location.search).get('d') || '';
 const bySig = p => !sig || p.designer === sig;
+// Aretes: Clip-on / Pierced (campo "earring" del catálogo). ?t=clip | ?t=pierced
+const SUBS = { earrings: [{ id: 'clip', en: 'Clip-on', es: 'De clip' }, { id: 'pierced', en: 'Pierced', es: 'De poste' }] };
+const subEl = document.querySelector('.cp-sub');
+let sub = new URLSearchParams(location.search).get('t') || '';
+const subsOf = () => SUBS[current] || [];
+if (!subsOf().some(s => s.id === sub)) sub = '';
+const bySub = p => !sub || p.earring === sub;
 if (sig && !PRODUCTS.some(p => p.designer === sig)) sig = '';
 
 const count = id => PRODUCTS.filter(p => (id === 'all' || p.cat === id) && bySig(p)).length;
@@ -42,6 +49,7 @@ const syncUrl = () => {
   const q = new URLSearchParams();
   if (current !== 'all') q.set('c', current);
   if (sig) q.set('d', sig);
+  if (sub) q.set('t', sub);
   history.replaceState(null, '', 'shop.html' + (q.toString() ? '?' + q : ''));
 };
 function renderSig() {
@@ -59,8 +67,24 @@ sigEl.addEventListener('change', () => {
   setTimeout(() => { gridEl.classList.remove('out'); renderGrid(); }, 220);
 });
 
+function renderSub() {
+  const subs = subsOf();
+  subEl.hidden = !subs.length;
+  if (!subs.length) { subEl.innerHTML = ''; return; }
+  const base = PRODUCTS.filter(p => p.cat === current && bySig(p));
+  const n = id => base.filter(p => !id || p.earring === id).length;
+  subEl.innerHTML = [{ id: '', en: 'All', es: 'Todos' }, ...subs].map(s => `<button role="tab" aria-selected="${s.id === sub}" data-t="${s.id}">${s[lang]}<sup>${n(s.id)}</sup></button>`).join('');
+}
+subEl.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.dataset.t === sub) return;
+  sub = b.dataset.t; syncUrl(); renderSub();
+  gridEl.classList.add('swap'); renderGrid();
+});
+
 function renderFilters() {
   renderSig();
+  renderSub();
   filtersEl.innerHTML = CATS.filter(c => count(c.id) || c.id === current || c.id === 'all').map(c => `
     <button role="tab" aria-selected="${c.id === current}" data-c="${c.id}">
       ${c[lang]}<sup>${count(c.id)}</sup>
@@ -87,7 +111,7 @@ const withNewFirst = list => list.slice().sort((a, b) => styleRank(a) - styleRan
 
 function renderGrid() {
   const t = T[lang];
-  const list = (current === 'all' ? PRODUCTS.slice() : PRODUCTS.filter(p => p.cat === current)).filter(bySig);  // mismo orden que el inventario de Aram
+  const list = (current === 'all' ? PRODUCTS.slice() : PRODUCTS.filter(p => p.cat === current)).filter(bySig).filter(bySub);  // mismo orden que el inventario de Aram
   const cat = CATS.find(c => c.id === current);
   titleEl.innerHTML = sig ? `<em>${sig}</em>${current === 'all' ? '' : ' · ' + cat[lang]}` : (current === 'all' ? t.all : `<em>${cat[lang]}</em>`);
   countEl.textContent = t.pieces(list.length);
@@ -123,6 +147,7 @@ filtersEl.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b || b.dataset.c === current) return;
   current = b.dataset.c;
+  sub = '';
   syncUrl();
   renderFilters();
   // cambio al instante (antes: 0.22 s de espera + casi 2 s de entrada escalonada)
