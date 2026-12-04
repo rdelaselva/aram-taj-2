@@ -480,3 +480,13 @@ html:not(#_):not(#__):not(#___):not(#____) .nav-shop__panel .menu__cats li:nth-l
 html:not(#_):not(#__):not(#___):not(#____) .nav-shop__panel{background:#ebe0ce;border-color:rgba(163,130,63,.22)}
 /* Tienda: sin el contador "07 pieces" */
 html:not(#_):not(#__) .cp-count{display:none!important}
+/* Menú de Shop (computadora): 5 columnas; debajo de Earrings sus dos secciones (Clip-on, Pierced); Objects en su propia columna */
+html:not(#_):not(#__):not(#___):not(#____) .nav-shop__panel{width:max-content;padding:22px 30px 18px}
+.nsx{display:grid;grid-template-columns:repeat(5,auto);column-gap:40px;align-items:start}
+.nsx-all{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;padding:0 0 14px;margin-bottom:6px;border-bottom:1px solid rgba(163,130,63,.28);font-family:var(--sans,Inter,sans-serif);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:#a3823f!important;text-decoration:none}
+.nsx-col{display:flex;flex-direction:column}
+.nsx-col a{display:flex;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid rgba(163,130,63,.18);font-family:var(--sans,Inter,sans-serif);font-size:15px;line-height:1.3;color:#a3823f!important;text-decoration:none;white-space:nowrap;transition:opacity .25s}
+.nsx-col a small{font-size:10px;letter-spacing:.14em;min-width:18px;color:#a3823f}
+.nsx a:hover{opacity:.6}
+.nsx-col a.nsx-sub{padding:8px 0 8px 34px;font-size:13px;letter-spacing:.02em}
+.nsx-col a.nsx-sub::before{content:"";width:8px;height:1px;background:currentColor;align-self:center;margin-right:-6px;opacity:.6}

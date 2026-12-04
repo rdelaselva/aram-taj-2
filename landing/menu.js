@@ -118,10 +118,20 @@
   box.className = 'nav-shop__panel';
   box.id = 'nav-shop-cats';
   box.hidden = true;
-  const list = src.cloneNode(true);
-  list.removeAttribute('id');
-  list.hidden = false;
-  box.appendChild(list);
+  // Columnas: Rings/Brooches · Necklaces/Sets · Earrings (Clip-on, Pierced) · Bracelets/Accessories · Objects
+  const pick = c => { const a = src.querySelector(`a[href="shop.html?c=${c}"]`); return a ? a.cloneNode(true) : null; };
+  const sub = (t, en, es) => { const a = document.createElement('a'); a.className = 'nsx-sub'; a.href = `shop.html?c=earrings&t=${t}`; a.innerHTML = `<span data-es="${es}">${en}</span>`; return a; };
+  const grid = document.createElement('div');
+  grid.className = 'nsx';
+  const all = src.querySelector('.menu__all');
+  if (all) { const a = all.cloneNode(true); a.classList.add('nsx-all'); grid.appendChild(a); }
+  [['rings', 'brooches'], ['necklaces', 'sets'], ['earrings', sub('clip', 'Clip-on', 'De clip'), sub('pierced', 'Pierced', 'De poste')], ['bracelets', 'accessories'], ['home']].forEach(col => {
+    const d = document.createElement('div');
+    d.className = 'nsx-col';
+    col.forEach(x => { const a = typeof x === 'string' ? pick(x) : x; if (a) d.appendChild(a); });
+    grid.appendChild(d);
+  });
+  box.appendChild(grid);
   li.appendChild(box);
   const set = open => {
     btn.setAttribute('aria-expanded', String(open));
