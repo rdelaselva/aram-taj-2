@@ -490,3 +490,7 @@ html:not(#_):not(#__):not(#___):not(#____) .nav-shop__panel{width:max-content;pa
 .nsx a:hover{opacity:.6}
 .nsx-col a.nsx-sub{padding:8px 0 8px 34px;font-size:13px;letter-spacing:.02em}
 .nsx-col a.nsx-sub::before{content:"";width:8px;height:1px;background:currentColor;align-self:center;margin-right:-6px;opacity:.6}
+/* Menú lateral (celular): fondo beige como el header; sin el recuadro de foco al tocar Shop */
+html:not(#_):not(#__) .menu__panel{background:#f3ece2!important}
+html:not(#_):not(#__) .menu__panel :is(button,a):focus:not(:focus-visible){outline:none}
+html:not(#_):not(#__) .menu__foot{border-top-color:rgba(163,130,63,.22)!important}
