@@ -389,3 +389,7 @@ html:not(#_):not(#__) .cp-sub button:hover{color:var(--ink)}
 html:not(#_):not(#__) .cp-sub button[aria-selected="true"]{color:#a3823f;border-color:#a3823f}
 .cp-sub sup{display:none}
 @media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){.cp-sub{padding-left:13px;gap:22px}}
+/* Portada en computadora: ARAM TAJ y la frase más chicos (la frase sigue midiendo lo mismo que la firma, hero-fit.js) */
+@media (min-width:801px) and (min-aspect-ratio:801/1000), (min-width:1101px), (min-aspect-ratio:1301/1000){
+  html:not(#_) .hero.simple .hero__title img{width:calc(270*var(--u))}
+}
