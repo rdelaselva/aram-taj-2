@@ -39,7 +39,7 @@ select option{background:#fff}
 
 /* todo el texto sobre blanco en un gris suave (lo que va sobre video, banners beige, fotos y fondos oscuros conserva su color).
    html:not(#_) da peso de id para ganar a las reglas de color con !important del tema */
-html:not(#_) body :is(h1,h2,h3,h4,h5,h6,p,li,a,span,small,em,i,b,strong,label,cite,blockquote,dt,dd,td,th,figcaption,legend,input,textarea,select,option,time,ol,ul,div,button,sup,sub):not(.hero,.hero *,.about,.about *,.why,.why *,.scp,.scp *,.pill--dark,.pill--dark *,.pill:hover,.pill:hover *,.pill i,.pill i *,.news button,.news button *,.circle,.circle *,.nac-slide,.nac-slide *,.nac-label,.nac-label *,.jb-card__ph,.jb-card__ph *,.add.done,.add.done *,.add i,.add i *,.add:hover,.add:hover *,.bag__cta,.bag__cta *,.pc-wa,.pc-wa *,.pc-add.done,.pc-add.done *,.pc-bar__add.done,.pc-bar__add.done *,.launch-toast,.launch-toast *,.foot__ig,.foot__ig *,.wordmark,.wordmark *,.mixhero .nav,.mixhero .nav *,.hero__wa,.hero__wa *){color:#a3823f!important}
+html:not(#_) body :is(h1,h2,h3,h4,h5,h6,p,li,a,span,small,em,i,b,strong,label,cite,blockquote,dt,dd,td,th,figcaption,legend,input,textarea,select,option,time,ol,ul,div,button,sup,sub):not(.hero,.hero *,.about,.about *,.why,.why *,.scp,.scp *,.pill--dark,.pill--dark *,.pill:hover,.pill:hover *,.pill i,.pill i *,.news button,.news button *,.circle,.circle *,.nac-slide,.nac-slide *,.nac-label,.nac-label *,.jb-card__ph,.jb-card__ph *,.add.done,.add.done *,.add i,.add i *,.add:hover,.add:hover *,.bag__cta,.bag__cta *,.pc-wa,.pc-wa *,.pc-add.done,.pc-add.done *,.pc-bar__add.done,.pc-bar__add.done *,.launch-toast,.launch-toast *,.foot__ig,.foot__ig *,.wordmark,.wordmark *,.mixhero .nav,.mixhero .nav *,.hero__wa,.hero__wa *,.sold-pill,.sold-pill *){color:#a3823f!important}
 html:not(#_) body :is(input,textarea)::placeholder{color:#b3b3b3!important}
 html:not(#_) .sc__head::after{color:#a3823f!important}
 
@@ -513,3 +513,6 @@ html:not(#_):not(#__) .menu__subcats a::before{content:"";display:inline-block;w
 html:not(#_):not(#__) .menu__subcats a::before{align-self:center;margin-right:0}
 html:not(#_):not(#__) .menu__subcats{padding-left:32px}
 html:not(#_):not(#__) .menu__cats li.menu__has-sub>a{padding-top:8px;padding-bottom:8px}
+
+/* Etiqueta SOLD en dorado, como los botones de la página */
+.sold-pill,.cp-item:hover .sold-pill,.pc-slide:hover .sold-pill,.item:hover .sold-pill{background:#a3823f!important;border-color:#a3823f!important;color:#f6f3ef!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 6px 18px rgba(80,60,20,.18)!important}
