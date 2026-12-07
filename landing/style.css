@@ -1642,6 +1642,3 @@ html.lb-open{overflow:hidden}
   [data-edit][style*="--ed-i:1"]{display:inline-block}
 }
 
-/* Ficha de pieza: las fotos horizontales se ven completas, sobre el mismo beige de las fotos */
-.pc-slide.is-wide{background:#e9dfcf}
-.pc-slide.is-wide img{object-fit:contain!important;object-position:center!important}
