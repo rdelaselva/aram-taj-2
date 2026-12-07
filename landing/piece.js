@@ -21,7 +21,7 @@ function splitTitle(p, es) {
   const p = PRODUCTS.find(x => keyOf(x) === id);
   const bag = window.AramBag;
 // Miniatura ligera (img/thumbs/, 800px) para tarjetas; si no existe (foto recién subida), usa la original
-  const thumbAttrs = src => `src="img/thumbs/${String(src).split("/").pop()}?v=25" onerror="this.onerror=null;this.src='${src}'"`;
+  const thumbAttrs = src => `src="img/thumbs/${String(src).split("/").pop()}?v=26" onerror="this.onerror=null;this.src='${src}'"`;
   // Encuadre elegido en el admin ("x y zoom"): con encuadre se usa la foto original (la miniatura ya viene recortada)
   const frameCss = f => { if (!f) return ''; const [x, y, z] = String(f).split(' '); return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%${z && z !== '1' ? `;scale:${z}` : ''}`; };
   const cardImg = (src, f) => f ? `src="${src}" style="${frameCss(f)}"` : thumbAttrs(src);

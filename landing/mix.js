@@ -22,7 +22,7 @@
   const rank = p => { const i = order.indexOf(p.id); return i < 0 ? -1 : i; };
   const all = typeof PRODUCTS !== 'undefined' ? PRODUCTS : [];
   const list = all.filter(p => p.saleStatus !== 'sold' && p.img).slice().sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=16`;
+  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=17`;
   const track = $('#newTrack');
   const bag = window.AramBag;
   const CK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>';

@@ -69,7 +69,7 @@
   const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const catName = id => { try { const c = CATS.find(x => x.id === id); return c ? c.en + ' ' + c.es : ''; } catch (e) { return ''; } };
   const hay = p => norm([p.en, p.es, p.designer, catName(p.cat), p.decade, p.materials, p.materials_es, p.earring === 'clip' ? 'clip-on clip' : p.earring === 'pierced' ? 'pierced poste' : ''].join(' '));
-  const thumb = src => `src="img/thumbs/${String(src).split('/').pop()}?v=25" onerror="this.onerror=null;this.src='${src}'"`;
+  const thumb = src => `src="img/thumbs/${String(src).split('/').pop()}?v=26" onerror="this.onerror=null;this.src='${src}'"`;
   const price = n => n ? (window.AramFX ? AramFX.price(n, es()) : 'US$ ' + n) : (es() ? 'Precio a consultar' : 'Price on request');
 
   function texts() {
