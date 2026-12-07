@@ -516,3 +516,9 @@ html:not(#_):not(#__) .menu__cats li.menu__has-sub>a{padding-top:8px;padding-bot
 
 /* Etiqueta SOLD en dorado, como los botones de la página */
 .sold-pill,.cp-item:hover .sold-pill,.pc-slide:hover .sold-pill,.item:hover .sold-pill{background:#a3823f!important;border-color:#a3823f!important;color:#f6f3ef!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:0 6px 18px rgba(80,60,20,.18)!important}
+
+/* Celular: EN / ES quedaba pegado al logo; solo se muestra el idioma al que se cambia */
+@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
+  html:not(#_):not(#__) .nav .lang :is(span,button[aria-pressed="true"]){display:none}
+  html:not(#_):not(#__) .nav .lang button{text-decoration:none;padding:6px 4px}
+}
