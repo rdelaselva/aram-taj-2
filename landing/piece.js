@@ -61,6 +61,24 @@ function splitTitle(p, es) {
       <figure class="pc-slide">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="pc-dots">${imgs.map((_, i) => `<button type="button" aria-label="${t.photo(i + 1, imgs.length)}" data-i="${i}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div>` : ''}`;
     const slides = $('pc-gallery').querySelector('.pc-slides');
+    // fotos horizontales: completas (sin recorte) sobre el beige del fondo
+    slides.querySelectorAll('.pc-slide img').forEach(im => {
+      const edge = (y) => { try { const c = document.createElement('canvas'); c.width = 1; c.height = 1; const x = c.getContext('2d'); x.drawImage(im, im.naturalWidth * .3, y, im.naturalWidth * .4, Math.max(1, im.naturalHeight * .008), 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return `rgb(${d[0]},${d[1]},${d[2]})`; } catch (e) { return null; } };
+      const mark = () => {
+        if (im.naturalWidth <= im.naturalHeight * 1.05) return;
+        const fig = im.closest('.pc-slide'); fig.classList.add('is-wide');
+        const top = edge(0), bot = edge(im.naturalHeight * .992);
+        if (top && bot) fig.style.background = `linear-gradient(${top} 0 50%, ${bot} 50% 100%)`;
+        const fade = () => {
+          const r = im.getBoundingClientRect(); if (!r.width || !r.height) return;
+          const dh = r.width * im.naturalHeight / im.naturalWidth, off = Math.max(0, (r.height - dh) / 2), f = Math.min(70, dh * .14);
+          const m = `linear-gradient(transparent ${off}px, #000 ${off + f}px, #000 ${off + dh - f}px, transparent ${off + dh}px)`;
+          im.style.webkitMaskImage = m; im.style.maskImage = m;
+        };
+        fade(); addEventListener('resize', fade, { passive: true });
+      };
+      if (im.complete && im.naturalWidth) mark(); else im.addEventListener('load', mark, { once: true });
+    });
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
     dots.forEach(d => d.onclick = () => slides.children[+d.dataset.i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }));
     if (dots.length) slides.addEventListener('scroll', () => {
