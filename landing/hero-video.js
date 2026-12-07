@@ -5,7 +5,7 @@
   const pick = () => {
     const src = innerWidth / Math.max(1, innerHeight) > 1 ? 'video/hero-film-h' : 'video/hero-film-v';
     if (v.dataset.src === src) return;
-    v.dataset.src = src; v.poster = src + '.jpg?v=3'; v.src = src + '.mp4?v=3'; v.play().catch(() => {});
+    v.dataset.src = src; v.poster = src + '.jpg?v=3'; v.src = src + '.mp4?v=4'; v.play().catch(() => {});
   };
   pick(); addEventListener('resize', pick);
   // se pausa cuando ya no se ve (al convertirse en la carta Rings o al bajar más)
