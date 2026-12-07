@@ -522,3 +522,25 @@ html:not(#_):not(#__) .menu__cats li.menu__has-sub>a{padding-top:8px;padding-bot
   html:not(#_):not(#__) .nav .lang :is(span,button[aria-pressed="true"]){display:none}
   html:not(#_):not(#__) .nav .lang button{text-decoration:none;padding:6px 4px}
 }
+
+/* About: nuevas fotos vestido azul */
+html:not(#_):not(#__) .craft__tex img[src^="img/about-aram-3"]{object-position:22% 30%}
+html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-4"]{object-position:50% 25%}
+
+/* How I curate: galería de 3 fotos (vertical · horizontal · vertical, misma altura) */
+.cu-gal{display:flex;gap:clamp(10px,1.2vw,18px);padding:0 0 12vh}
+.cu-gal figure{margin:0;overflow:hidden;background:#ebe5dd}
+.cu-gal__a,.cu-gal__c{flex:1066 1 0;aspect-ratio:1066/1600}
+.cu-gal__b{flex:2401 1 0;aspect-ratio:1600/1066}
+.cu-gal img{display:block;width:100%;height:100%;object-fit:cover}
+@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
+  .cu-gal{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"b b" "a c";gap:8px;margin:0 -20px;padding-bottom:8vh}
+  .cu-gal__a{grid-area:a}.cu-gal__b{grid-area:b}.cu-gal__c{grid-area:c}
+}
+
+/* About me: el texto de presentación con la misma tipografía que "Our Mission" */
+html:not(#_):not(#__) .craft__intro p{font-family:var(--serif);font-style:italic;font-size:clamp(18px,1.5vw,23px);line-height:1.5;max-width:30em}
+html:not(#_):not(#__) .craft__intro p+p{margin-top:1.1em}
+@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
+  html:not(#_):not(#__) .craft__intro p{font-size:18px}
+}
