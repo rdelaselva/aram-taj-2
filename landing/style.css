@@ -1384,7 +1384,8 @@ html.launched .hero__eyebrow{translate:0 22px;transition:translate .6s ease}
   .pc-crumbs{padding:14px 0 12px}
   /* la foto nunca deja a la información con menos de 320px (ventanas angostas y altas no cortan el texto) */
   .pc{--pc-img:min(60vw,calc((100vh - var(--pc-top) - 20px) * .82),calc(100vw - var(--pad) - 320px - clamp(28px,5vw,80px) - 16px))}
-  .pc-main{grid-template-columns:var(--pc-img) minmax(320px,560px);justify-content:start}
+  .pc-main{grid-template-columns:var(--pc-img) minmax(320px,560px);justify-content:center}
+  .pc-gallery{margin-left:0}
   .pc-slide img{height:min(calc(100vh - var(--pc-top) - 20px),calc(var(--pc-img) / .8));max-height:none;object-fit:cover}
   .pc-specs div{align-content:start}
   .pc-sticky{top:var(--pc-top);max-height:calc(100vh - var(--pc-top) - 20px);overflow:auto;scrollbar-width:none;padding-top:0;display:flex;flex-direction:column}
