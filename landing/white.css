@@ -525,7 +525,7 @@ html:not(#_):not(#__) .menu__cats li.menu__has-sub>a{padding-top:8px;padding-bot
 
 /* About: nuevas fotos vestido azul */
 html:not(#_):not(#__) .craft__tex img[src^="img/about-aram-3"]{object-position:22% 30%}
-html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-4"]{object-position:50% 25%}
+html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-5"]{object-position:50% 30%}
 
 /* How I curate: galería de 3 fotos (vertical · horizontal · vertical, misma altura) */
 .cu-gal{display:flex;gap:clamp(10px,1.2vw,18px);padding:0 0 12vh}
