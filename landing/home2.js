@@ -38,7 +38,7 @@
   const rank = p => { const i = order.indexOf(p.id); return i < 0 ? -1 : i; };
   const all = typeof PRODUCTS !== 'undefined' ? PRODUCTS : [];
   const list = all.filter(p => p.saleStatus !== 'sold' && p.img).slice().sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=11`;
+  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=12`;
   const track = $('#newTrack');
   // Agregar a la bolsa desde el inicio (misma bolsa que el resto del sitio)
   const bag = window.AramBag;
@@ -57,7 +57,7 @@
       const name = (isEs() ? p.es : p.en) || p.en;
       const price = p.price ? (window.AramFX ? AramFX.price(p.price, isEs()) : 'US$ ' + p.price) : (isEs() ? 'Precio a consultar' : 'Price on request');
       return `<a class="jb-card" href="piece.html?id=${encodeURIComponent(p.id)}">
-        <span class="jb-card__ph"><img src="${thumb(p.img)}" onerror="this.onerror=null;this.src='${p.img}'" alt="${name.replace(/"/g, '&quot;')}" loading="lazy">${(alt => alt ? `<img class="alt" src="${thumb(alt)}" onerror="this.onerror=null;this.src='${alt}'" alt="" aria-hidden="true" loading="lazy">` : '')((p.images || []).find(x => x !== p.img))}<em class="jb-card__one">${isEs() ? 'Pieza única' : 'One of one'}</em><button type="button" class="jb-card__add${inBag(p) ? ' done' : ''}" data-id="${p.id}" aria-label="${(inBag(p) ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar a la bolsa' : 'Add to bag')) + ': ' + name.replace(/"/g, '&quot;')}">${inBag(p) ? CK : '+'}<span>${inBag(p) ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar' : 'Add to bag')}</span></button></span>
+        <span class="jb-card__ph"><img src="${thumb(p.img)}" onerror="this.onerror=null;this.src='${p.img}'" alt="${name.replace(/"/g, '&quot;')}" loading="lazy"><em class="jb-card__one">${isEs() ? 'Pieza única' : 'One of one'}</em><button type="button" class="jb-card__add${inBag(p) ? ' done' : ''}" data-id="${p.id}" aria-label="${(inBag(p) ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar a la bolsa' : 'Add to bag')) + ': ' + name.replace(/"/g, '&quot;')}">${inBag(p) ? CK : '+'}<span>${inBag(p) ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar' : 'Add to bag')}</span></button></span>
         <span class="jb-card__meta"><i>Nº ${String(k + 1).padStart(2, '0')}</i><span class="jb-card__sig">${p.designer || ''}</span></span>
         <span class="jb-card__name">${name}</span>
         <span class="jb-card__price">${price}</span></a>`;

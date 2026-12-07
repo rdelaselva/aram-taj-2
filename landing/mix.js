@@ -22,7 +22,7 @@
   const rank = p => { const i = order.indexOf(p.id); return i < 0 ? -1 : i; };
   const all = typeof PRODUCTS !== 'undefined' ? PRODUCTS : [];
   const list = all.filter(p => p.saleStatus !== 'sold' && p.img).slice().sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=11`;
+  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=12`;
   const track = $('#newTrack');
   const bag = window.AramBag;
   const CK = '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>';
@@ -35,7 +35,7 @@
       const alt = (p.images || []).find(x => x !== p.img);
       const on = inBag(p);
       return `<a class="jb-card" href="piece.html?id=${encodeURIComponent(p.id)}">
-        <span class="jb-card__ph"><img src="${thumb(p.img)}" onerror="this.onerror=null;this.src='${p.img}'" alt="${q(name)}" loading="lazy">${alt ? `<img class="alt" src="${thumb(alt)}" onerror="this.onerror=null;this.src='${alt}'" alt="" aria-hidden="true" loading="lazy">` : ''}<em class="jb-card__one">${isEs() ? 'Pieza única' : 'One of one'}</em><button type="button" class="jb-card__add${on ? ' done' : ''}" data-id="${p.id}" aria-label="${(on ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar a la bolsa' : 'Add to bag')) + ': ' + q(name)}">${on ? CK : '+'}<span>${on ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar' : 'Add to bag')}</span></button></span>
+        <span class="jb-card__ph"><img src="${thumb(p.img)}" onerror="this.onerror=null;this.src='${p.img}'" alt="${q(name)}" loading="lazy"><em class="jb-card__one">${isEs() ? 'Pieza única' : 'One of one'}</em><button type="button" class="jb-card__add${on ? ' done' : ''}" data-id="${p.id}" aria-label="${(on ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar a la bolsa' : 'Add to bag')) + ': ' + q(name)}">${on ? CK : '+'}<span>${on ? (isEs() ? 'En tu bolsa' : 'In your bag') : (isEs() ? 'Agregar' : 'Add to bag')}</span></button></span>
         <span class="jb-card__meta"><i>Nº ${String(k + 1).padStart(2, '0')}</i><span class="jb-card__sig">${p.designer || ''}</span></span>
         <span class="jb-card__name">${name}</span>
         <span class="jb-card__price">${price}</span></a>`;
