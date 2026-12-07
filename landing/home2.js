@@ -38,7 +38,7 @@
   const rank = p => { const i = order.indexOf(p.id); return i < 0 ? -1 : i; };
   const all = typeof PRODUCTS !== 'undefined' ? PRODUCTS : [];
   const list = all.filter(p => p.saleStatus !== 'sold' && p.img).slice().sort((a, b) => rank(a) - rank(b)).slice(0, 10);
-  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=19`;
+  const thumb = src => `img/thumbs/${String(src).split('/').pop()}?v=20`;
   const track = $('#newTrack');
   // Agregar a la bolsa desde el inicio (misma bolsa que el resto del sitio)
   const bag = window.AramBag;
