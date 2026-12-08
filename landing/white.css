@@ -558,3 +558,5 @@ html:not(#_):not(#__) .nac{--h:clamp(560px,82vh,880px);--open:calc(var(--h) * 2 
 .abx__wide{margin:clamp(36px,6vh,64px) auto 0;max-width:min(1000px,calc((100vh - 150px) * 4 / 3))}
 .abx__wide img{display:block;width:100%;height:auto}
 @media (max-width:700px){.abx__wide{margin-left:-22px;margin-right:-22px}}
+html:not(#_):not(#__) .craft__tex img[src^="img/about-aram-6"]{object-position:40% 35%}
+html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-7"]{object-position:60% 35%}
