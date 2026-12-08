@@ -45,5 +45,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/curate.html",
+      "destination": "/about.html",
+      "permanent": false
+    }
   ]
 }
