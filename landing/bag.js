@@ -34,11 +34,15 @@
   const T = () => es()
     ? { title: 'Tu <em>bolsa</em>', empty: 'Tu bolsa está vacía', emptySub: 'Cada pieza es única: agrégala antes de que se vaya.', shop: 'Ver la colección', remove: 'Quitar',
         onReq: 'Precio a consultar', sold: 'Vendida · ya no está disponible', subtotal: 'Subtotal', plusReq: n => ` + ${n} a consultar`, note: 'Precios en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
-        cta: 'Pedir por WhatsApp', pay: 'Pagar ahora', soon: 'Pronto', payMsg: 'El pago en línea abre muy pronto. Por ahora, pide tus piezas por WhatsApp: Aram confirma disponibilidad y envío.', clear: 'Vaciar bolsa', close: 'Cerrar bolsa', pieces: n => `${n} ${n === 1 ? 'pieza' : 'piezas'}`,
+        cta: 'Pedir por WhatsApp', pay: 'Pagar ahora', soon: 'Pronto', payMsg: 'El pago en línea abre muy pronto. Por ahora, pide tus piezas por WhatsApp: Aram confirma disponibilidad y envío.', clear: 'Vaciar bolsa', close: 'Cerrar bolsa',
+        noteLive: cur => `Paga seguro con tarjeta en Stripe${cur === 'usd' ? ' (el cobro es en dólares, USD)' : ''}, o pide tus piezas por WhatsApp.`, going: 'Abriendo el pago…',
+        payErr: 'No pudimos abrir el pago. Intenta de nuevo o pide tus piezas por WhatsApp.', payBad: 'Algunas piezas ya no se pueden pagar en línea (vendidas, apartadas o con precio a consultar). Quítalas de la bolsa o pide por WhatsApp.', pieces: n => `${n} ${n === 1 ? 'pieza' : 'piezas'}`,
         msg: list => `Hola Aram, me interesan estas piezas:\n\n${list}\n\n¿Siguen disponibles? ¿Cuánto sería el envío?` }
     : { title: 'Your <em>bag</em>', empty: 'Your bag is empty', emptySub: 'Every piece is one of one — add it before it’s gone.', shop: 'Shop the collection', remove: 'Remove',
         onReq: 'Price on request', sold: 'Sold · no longer available', subtotal: 'Subtotal', plusReq: n => ` + ${n} on request`, note: 'No online checkout yet: we confirm availability and shipping on WhatsApp.',
-        cta: 'Request on WhatsApp', pay: 'Pay now', soon: 'Soon', payMsg: 'Online payment opens very soon. For now, request your pieces on WhatsApp: Aram confirms availability and shipping.', clear: 'Clear bag', close: 'Close bag', pieces: n => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
+        cta: 'Request on WhatsApp', pay: 'Pay now', soon: 'Soon', payMsg: 'Online payment opens very soon. For now, request your pieces on WhatsApp: Aram confirms availability and shipping.', clear: 'Clear bag', close: 'Close bag',
+        noteLive: cur => `Pay securely by card with Stripe${cur === 'mxn' ? ' (charged in Mexican pesos)' : ''}, or request your pieces on WhatsApp.`, going: 'Opening checkout…',
+        payErr: 'We couldn’t open checkout. Please try again or request your pieces on WhatsApp.', payBad: 'Some pieces can no longer be paid online (sold, reserved or price on request). Remove them from your bag or ask on WhatsApp.', pieces: n => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
         msg: list => `Hi Aram, I'd love these pieces:\n\n${list}\n\nAre they still available? How much would shipping be?` };
   const name = i => (es() ? i.es : i.en) || i.en;
   // Firma en su propia línea (como en la tienda): el nombre no la repite
@@ -136,12 +140,38 @@
     const circle = window.AramCircle && window.AramCircle.code();
     const list = live.map(i => `• ${i.en}${i.price ? ` — ${money(i.price)}${es() && window.AramFX && AramFX.rate ? ` (${AramFX.usd(i.price)})` : ''}` : ''}${/^[\w-]+$/.test(i.id || '') ? `\n  ${location.origin}/p/${i.id}${es() ? '?l=es' : ''}` : ''}`).join('\n') + (circle ? `\n\n${es() ? 'Código del Círculo' : 'Circle code'}: ${circle}` : '');
     foot.innerHTML = `<p class="bag__sub"><span>${t.subtotal}</span><b>${priced.length ? (window.AramFX ? AramFX.total(priced.map(i => i.price), es()) : money(sum)) : '—'}${req && priced.length ? `<small>${t.plusReq(req)}</small>` : (req ? `<small>${t.onReq}</small>` : '')}</b></p>
-      <p class="bag__note">${t.note}</p>
-      <button type="button" class="pill bag__pay" aria-describedby="bag-pay-msg" aria-expanded="false">${t.pay} <span class="bag__soon">${t.soon}</span></button>
-      <p class="bag__paymsg" id="bag-pay-msg" hidden>${t.payMsg}</p>
+      <p class="bag__note">${pay.on ? t.noteLive(pay.cur) : t.note}</p>
+      <button type="button" class="pill bag__pay${pay.on ? ' bag__pay--live' : ''}" aria-describedby="bag-pay-msg" aria-expanded="false"${pay.on && !priced.length ? ' disabled' : ''}>${t.pay} ${pay.on ? '<i>+</i>' : `<span class="bag__soon">${t.soon}</span>`}</button>
+      <p class="bag__paymsg" id="bag-pay-msg" role="status" hidden>${t.payMsg}</p>
       <a class="pill pill--dark bag__cta" href="${WA}?text=${encodeURIComponent(t.msg(list))}" target="_blank" rel="noopener">${t.cta} <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.3 14.8L2.3 21.8l4.9-1.3A9.7 9.7 0 1 0 12 2.2Z"/></svg></i></a>
       <button class="bag__clear">${t.clear}</button>`;
   }
+
+  // ---------- Pago en línea (Stripe) ----------
+  // /api/checkout dice si el pago está activo. El servidor toma los precios del catálogo, nunca de la bolsa.
+  const pay = { on: false, cur: 'usd', busy: false };
+  fetch('/api/checkout', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+    if (j && j.enabled) { pay.on = true; pay.cur = j.currency || 'usd'; if (!root.hidden) render(); }
+  }).catch(() => {});
+  const say = (txt) => { const m = panel.querySelector('.bag__paymsg'); if (!m) return; m.textContent = txt; m.hidden = false; m.classList.remove('is-in'); void m.offsetWidth; m.classList.add('is-in'); };
+  async function checkout(btn) {
+    const t = T();
+    btn.setAttribute('aria-expanded', 'true');
+    if (!pay.on) return say(t.payMsg);
+    if (pay.busy) return;
+    const ids = items.filter(i => !i.sold && i.price).map(i => i.id);
+    if (!ids.length) return say(t.payBad);
+    pay.busy = true; btn.disabled = true; say(t.going);
+    try {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, lang: es() ? 'es' : 'en' }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { location.href = j.url; return; }
+      say(r.status === 409 ? t.payBad : t.payErr);
+    } catch (e) { say(t.payErr); }
+    pay.busy = false; btn.disabled = false;
+  }
+  // Volver de Stripe sin pagar: la bolsa se abre sola
+  if (/[?&]bag=open\b/.test(location.search)) addEventListener('load', () => setTimeout(() => open(), 300));
 
   // Contador en el header de todas las páginas: "[ Bag · 2 ]"
   function badge() {
@@ -182,7 +212,7 @@
     if (rm) return Bag.remove(decodeURIComponent(rm.dataset.rm));
     if (e.target.closest('.bag__clear')) return Bag.clear();
     const pay = e.target.closest('.bag__pay');
-    if (pay) { const m = panel.querySelector('.bag__paymsg'); m.hidden = false; pay.setAttribute('aria-expanded', 'true'); m.classList.remove('is-in'); void m.offsetWidth; m.classList.add('is-in'); }
+    if (pay) return checkout(pay);
   });
   document.addEventListener('keydown', e => {
     if (root.hidden) return;
