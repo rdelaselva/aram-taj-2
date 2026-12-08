@@ -16,6 +16,11 @@
     const ls = n > 1 ? Math.max(0, (Math.min(lw, lede.clientWidth) - textW) / (n - 1)) : 0;
     set(lede, 'letter-spacing', ls.toFixed(2) + 'px');
     set(lede, 'padding-left', ls.toFixed(2) + 'px');
+    // Juntarla al título: deja un espacio corto entre el logotipo y la frase
+    lede.style.removeProperty('translate');
+    const lb = logo.getBoundingClientRect(), tb = r.getBoundingClientRect();
+    const gap = tb.top - lb.bottom, want = Math.max(10, lb.height * 0.35);
+    if (gap > want) set(lede, 'translate', `0 ${(-(gap - want) / sc).toFixed(1)}px`);
   };
   const run = () => requestAnimationFrame(fit);
   window.addEventListener('load', run); window.addEventListener('resize', run);
