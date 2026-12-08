@@ -58,7 +58,7 @@ function splitTitle(p, es) {
   function renderGallery() {
     const t = T[lang], name = lang === 'es' ? p.es : p.en;
     $('pc-gallery').innerHTML = `<div class="pc-slides" tabindex="0" aria-label="${esc(name)}">${imgs.map((src, i) => `
-      <figure class="pc-slide pc-slide--obj" style="--src:url('${src}')">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
+      <figure class="pc-slide">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="pc-dots">${imgs.map((_, i) => `<button type="button" aria-label="${t.photo(i + 1, imgs.length)}" data-i="${i}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div>` : ''}`;
     const slides = $('pc-gallery').querySelector('.pc-slides');
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
