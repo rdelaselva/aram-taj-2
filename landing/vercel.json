@@ -13,6 +13,14 @@
     {
       "source": "/p/:id",
       "destination": "/api/version?p=:id"
+    },
+    {
+      "source": "/api/stripe_webhook",
+      "destination": "/api/checkout?hook=1"
+    },
+    {
+      "source": "/api/logout",
+      "destination": "/api/login?out=1"
     }
   ],
   "functions": {
