@@ -20,7 +20,20 @@
     lede.style.removeProperty('translate');
     const lb = logo.getBoundingClientRect(), tb = r.getBoundingClientRect();
     const gap = tb.top - lb.bottom, want = Math.max(16, lb.height * 0.7);
-    if (gap > want) set(lede, 'translate', `0 ${(-(gap - want) / sc).toFixed(1)}px`);
+    const up = gap > want ? -(gap - want) / sc : 0;
+    if (up) set(lede, 'translate', `0 ${up.toFixed(1)}px`);
+    // Bajar logotipo y frase juntos hacia los botones (sin tanto aire)
+    const title = logo.closest('.hero__title'), acts = document.querySelector('.hero__actions');
+    if (title) title.style.removeProperty('translate');
+    if (title && acts && acts.offsetWidth) {
+      const ab = acts.getBoundingClientRect(), lb2 = lede.getBoundingClientRect();
+      const room = ab.top - lb2.bottom, keep = Math.max(28, lb.height * 0.9);
+      if (room > keep) {
+        const down = (room - keep) / sc;
+        set(title, 'translate', `0 ${down.toFixed(1)}px`);
+        set(lede, 'translate', `0 ${(up + down).toFixed(1)}px`);
+      }
+    }
   };
   const run = () => requestAnimationFrame(fit);
   window.addEventListener('load', run); window.addEventListener('resize', run);
