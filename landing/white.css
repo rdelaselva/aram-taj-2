@@ -590,3 +590,8 @@ html:not(#_) .acc-auth.ct-grid{display:block;max-width:640px;padding-bottom:clam
 .page-about :is(.craft__tag,.abx__tag){display:none!important}
 html:not(#_):not(#__):not(#___) .page-about main :is(h1,h2).big{font-size:clamp(27px,3.35vw,48px)!important}
 html:not(#_):not(#__):not(#___) .page-about main h2.big{font-size:clamp(24px,2.75vw,40px)!important}
+/* Home en computadora: títulos Collection, Shop by category e Instagram centrados */
+@media (min-width:900px){
+  html:not(#_):not(#__) :is(.shop__head,.sc__head,.ig__head){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  html:not(#_):not(#__) :is(.shop__head,.sc__head,.ig__head) > *{margin-left:auto;margin-right:auto;text-align:center}
+}
