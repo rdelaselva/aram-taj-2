@@ -594,3 +594,10 @@ html:not(#_):not(#__):not(#___) .page-about main h2.big{font-size:clamp(24px,2.7
 @media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
   html:not(#_):not(#__) .abx--mission{padding-bottom:0}
 }
+/* Ficha (celular): foto vertical tipo Instagram, 4:5, en cualquier altura de pantalla */
+@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
+  html:not(#_) .pc-slide img{aspect-ratio:4/5;height:auto;max-height:none;object-fit:cover}
+}
+
+/* Objetos: fotos verticales (2:3) completas dentro del marco, sin recorte */
+html:not(#_):not(#__):not(#___) .pc-slide--obj.is-tall img{object-fit:contain;background:#fff}

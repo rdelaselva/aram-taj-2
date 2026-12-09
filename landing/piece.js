@@ -58,9 +58,14 @@ function splitTitle(p, es) {
   function renderGallery() {
     const t = T[lang], name = lang === 'es' ? p.es : p.en;
     $('pc-gallery').innerHTML = `<div class="pc-slides" tabindex="0" aria-label="${esc(name)}">${imgs.map((src, i) => `
-      <figure class="pc-slide">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
+      <figure class="pc-slide${p.cat === 'home' ? ' pc-slide--obj' : ''}">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="pc-dots">${imgs.map((_, i) => `<button type="button" aria-label="${t.photo(i + 1, imgs.length)}" data-i="${i}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div>` : ''}`;
     const slides = $('pc-gallery').querySelector('.pc-slides');
+    // Objetos: las fotos verticales (2:3) se ven completas dentro del marco
+    if (p.cat === 'home') slides.querySelectorAll('.pc-slide img').forEach(im => {
+      const mark = () => { if (im.naturalWidth) im.parentElement.classList.toggle('is-tall', im.naturalWidth / im.naturalHeight < 0.7); };
+      im.complete ? mark() : im.addEventListener('load', mark, { once: true });
+    });
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
     dots.forEach(d => d.onclick = () => slides.children[+d.dataset.i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }));
     if (dots.length) slides.addEventListener('scroll', () => {
