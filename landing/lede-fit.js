@@ -18,9 +18,10 @@
     set(lede, 'padding-left', ls.toFixed(2) + 'px');
     // Juntarla al título: deja un espacio corto entre el logotipo y la frase
     lede.style.removeProperty('translate');
+    const title0 = logo.closest('.hero__title'); if (title0) title0.style.removeProperty('translate');
     const lb = logo.getBoundingClientRect(), tb = r.getBoundingClientRect();
-    const gap = tb.top - lb.bottom, want = lb.height * 0.06;
-    const up = gap > want ? -(gap - want) / sc : 0;
+    const gap = tb.top - lb.bottom, want = lb.height * 0.42;
+    const up = -(gap - want) / sc;
     if (up) set(lede, 'translate', `0 ${up.toFixed(1)}px`);
     // Bajar logotipo y frase juntos hacia los botones (sin tanto aire)
     const title = logo.closest('.hero__title'), acts = document.querySelector('.hero__actions');
