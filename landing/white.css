@@ -565,6 +565,6 @@ html:not(#_):not(#__):not(#___) :is(h1.big, h1.cp-title, .cp-title){font-size:cl
 html:not(#_):not(#__):not(#___) .circle__title{font-size:clamp(30px,3.1vw,45px)}
 html:not(#_):not(#__):not(#___) .pc-more__title{font-size:clamp(25px,2.3vw,33px)}
 /* Objetos: la foto completa (sin recorte) sobre su propio fondo difuminado */
-html:not(#_):not(#__) .pc-slide--obj{position:relative;overflow:hidden}
-html:not(#_):not(#__) .pc-slide--obj::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.97);transform:scale(1.1)}
-html:not(#_):not(#__):not(#___) .pc-slide--obj img{position:relative;object-fit:contain}
+html:not(#_):not(#__) .pc-slide--obj.is-wide{position:relative;overflow:hidden}
+html:not(#_):not(#__) .pc-slide--obj.is-wide::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.97);transform:scale(1.1)}
+html:not(#_):not(#__):not(#___) .pc-slide--obj.is-wide img{position:relative;object-fit:contain}
