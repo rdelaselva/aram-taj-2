@@ -564,7 +564,6 @@ html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-7"]{object-position:6
 html:not(#_):not(#__):not(#___) :is(h1.big, h1.cp-title, .cp-title){font-size:clamp(34px,4.2vw,60px)}
 html:not(#_):not(#__):not(#___) .circle__title{font-size:clamp(30px,3.1vw,45px)}
 html:not(#_):not(#__):not(#___) .pc-more__title{font-size:clamp(25px,2.3vw,33px)}
-/* Objetos: la foto completa (sin recorte) sobre su propio fondo difuminado */
 
 /* Cuenta: iniciar sesión / crear cuenta */
 .acc-auth{margin-bottom:clamp(32px,6vh,56px)}
@@ -594,14 +593,6 @@ html:not(#_):not(#__):not(#___) .page-about main h2.big{font-size:clamp(24px,2.7
 @media (min-width:900px){
   html:not(#_):not(#__) :is(.shop__head,.sc__head,.ig__head){display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
   html:not(#_):not(#__) :is(.shop__head,.sc__head,.ig__head) > *{margin-left:auto;margin-right:auto;text-align:center}
-}
-/* Objetos: fotos verticales (2:3) completas dentro del marco, sin recorte */
-html:not(#_):not(#__):not(#___) .pc-slide--obj.is-tall img{object-fit:contain;background:#fff}
-/* Ficha: fotos horizontales completas con su proporción (sin recorte ni franjas); en celular el carrusel toma la altura de la foto visible */
-html:not(#_):not(#__):not(#___) .pc-slide.is-wide img{aspect-ratio:auto;height:auto;max-height:none;object-fit:contain}
-html:not(#_):not(#__) .pc-slide.is-wide{background:transparent}
-@media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){
-  html:not(#_):not(#__) .pc-slides{align-items:start;overflow-y:hidden;transition:height .3s ease}
 }
 /* About (celular): la sección de la foto de perfil termina en la foto, sin franja crema debajo */
 @media (max-width:800px) and (max-aspect-ratio:13/10), (max-width:1100px) and (max-aspect-ratio:4/5){

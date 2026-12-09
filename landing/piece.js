@@ -58,23 +58,9 @@ function splitTitle(p, es) {
   function renderGallery() {
     const t = T[lang], name = lang === 'es' ? p.es : p.en;
     $('pc-gallery').innerHTML = `<div class="pc-slides" tabindex="0" aria-label="${esc(name)}">${imgs.map((src, i) => `
-      <figure class="pc-slide${p.cat === 'home' ? ' pc-slide--obj' : ''}"${p.cat === 'home' ? ` style="--bg:url('${src}')"` : ''}>${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
+      <figure class="pc-slide">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="pc-dots">${imgs.map((_, i) => `<button type="button" aria-label="${t.photo(i + 1, imgs.length)}" data-i="${i}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div>` : ''}`;
     const slides = $('pc-gallery').querySelector('.pc-slides');
-    // Fotos horizontales: se ven completas con su propia proporción (sin recorte, sin franjas).
-    // En celular el carrusel toma la altura de la foto que se está viendo.
-    const fit = () => {
-      if (getComputedStyle(slides).gridAutoFlow.indexOf('column') < 0) { slides.style.height = ''; return; }
-      const i = Math.min(slides.children.length - 1, Math.round(slides.scrollLeft / slides.clientWidth));
-      const h = slides.children[i] && slides.children[i].offsetHeight;
-      if (h) slides.style.height = h + 'px';
-    };
-    slides.querySelectorAll('.pc-slide img').forEach(im => {
-      const mark = () => { if (im.naturalWidth) { const r = im.naturalWidth / im.naturalHeight; im.parentElement.classList.toggle('is-wide', r > 1.05); im.parentElement.classList.toggle('is-tall', r < 0.7); fit(); } };
-      im.complete ? mark() : im.addEventListener('load', mark, { once: true });
-    });
-    let fitT; slides.addEventListener('scroll', () => { clearTimeout(fitT); fitT = setTimeout(fit, 90); }, { passive: true });
-    addEventListener('resize', fit, { passive: true });
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
     dots.forEach(d => d.onclick = () => slides.children[+d.dataset.i].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }));
     if (dots.length) slides.addEventListener('scroll', () => {
