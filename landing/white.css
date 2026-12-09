@@ -555,9 +555,9 @@ html:not(#_):not(#__) .nac{--h:clamp(560px,82vh,880px);--open:calc(var(--h) * 2 
   html:not(#_) .pc-slide img{aspect-ratio:4/5;height:auto;max-height:none;object-fit:cover}
 }
 /* About: foto horizontal completa bajo "The Art of Curation" */
-.abx__wide{margin:clamp(36px,6vh,64px) auto 0;max-width:min(1000px,calc((100vh - 150px) * 4 / 3))}
-.abx__wide img{display:block;width:100%;height:auto}
-@media (max-width:700px){.abx__wide{margin-left:-22px;margin-right:-22px}}
+.abx__wide{margin:clamp(36px,6vh,64px) 0 0;width:100vw;max-width:none;position:relative;left:50%;transform:translateX(-50%)}
+.abx__wide img{display:block;width:100%;height:min(75vw,calc(100svh - 64px));object-fit:cover;object-position:50% 58%}
+
 html:not(#_):not(#__) .craft__tex img[src^="img/about-aram-6"]{object-position:40% 35%}
 html:not(#_):not(#__) .abx__photo img[src^="img/about-aram-7"]{object-position:60% 35%}
 /* Títulos más pequeños en todo el sitio (dic 2026) */
@@ -565,6 +565,28 @@ html:not(#_):not(#__):not(#___) :is(h1.big, h1.cp-title, .cp-title){font-size:cl
 html:not(#_):not(#__):not(#___) .circle__title{font-size:clamp(30px,3.1vw,45px)}
 html:not(#_):not(#__):not(#___) .pc-more__title{font-size:clamp(25px,2.3vw,33px)}
 /* Objetos: la foto completa (sin recorte) sobre su propio fondo difuminado */
-html:not(#_):not(#__) .pc-slide--obj.is-wide{position:relative;overflow:hidden}
-html:not(#_):not(#__) .pc-slide--obj.is-wide::before{content:"";position:absolute;inset:-30px;background:var(--bg) center/cover;filter:blur(26px) brightness(.97);transform:scale(1.1)}
-html:not(#_):not(#__):not(#___) .pc-slide--obj.is-wide img{position:relative;object-fit:contain}
+
+/* Cuenta: iniciar sesión / crear cuenta */
+.acc-auth{margin-bottom:clamp(32px,6vh,56px)}
+.acc-auth[data-state="loading"]>*{visibility:hidden}
+.acc-auth .acc-in{display:none}
+.acc-auth[data-state="in"] .acc-in{display:block}
+.acc-auth[data-state="in"] :is(.acc-tabs,.acc-form){display:none}
+.acc-tabs{display:flex;gap:28px;border-bottom:1px solid #e4dccf;margin:0 0 28px}
+.acc-tabs button{background:none;border:0;padding:0 0 12px;margin-bottom:-1px;font:600 11px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:#b9a988;cursor:pointer;border-bottom:1px solid transparent}
+.acc-tabs button[aria-selected="true"]{color:#a3823f;border-bottom-color:#a3823f}
+.acc-form[hidden]{display:none}
+.acc-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.acc-hi{font:300 clamp(26px,3vw,36px)/1.2 "Cormorant Garamond",serif;color:#3d3934;margin:0 0 22px}
+.acc-hi b{font-weight:400}
+.acc-data{margin:0 0 26px;display:grid;gap:14px}
+.acc-data dt{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#a3823f;margin-bottom:4px}
+.acc-data dd{margin:0;font:16px/1.5 Inter,sans-serif;color:#3d3934}
+.acc-out{cursor:pointer;font-family:inherit}
+html:not(#_):not(#__) .abx:has(> .abx__wide:last-child){padding-bottom:0}
+html:not(#_):not(#__) main:has(.abx__wide) + .foot{margin-top:0}
+html:not(#_) .acc-auth.ct-grid{display:block;max-width:640px;padding-bottom:clamp(32px,6vh,56px)}
+/* About: sin "Aram Taj" arriba de los títulos y títulos un poco más chicos */
+.page-about :is(.craft__tag,.abx__tag){display:none!important}
+html:not(#_):not(#__):not(#___) .page-about main :is(h1,h2).big{font-size:clamp(27px,3.35vw,48px)!important}
+html:not(#_):not(#__):not(#___) .page-about main h2.big{font-size:clamp(24px,2.75vw,40px)!important}

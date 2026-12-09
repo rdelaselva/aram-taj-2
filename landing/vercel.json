@@ -21,6 +21,10 @@
     {
       "source": "/api/logout",
       "destination": "/api/login?out=1"
+    },
+    {
+      "source": "/api/account",
+      "destination": "/api/login?acct=1"
     }
   ],
   "functions": {

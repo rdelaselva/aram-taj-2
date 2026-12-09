@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css?v=250">
 <link rel="stylesheet" href="theme-wine.css?v=11">
 <link rel="stylesheet" href="vintage.css?v=10">
-<link rel="stylesheet" href="white.css?v=125">
+<link rel="stylesheet" href="white.css?v=131">
 <link rel="stylesheet" href="foot.css?v=19">
 </head>
 <body class="page-shop page-legal">
@@ -76,6 +76,37 @@
     <span class="tag cp-tag">Aram Taj</span>
     <h1 class="cp-title" data-es="Mi &lt;em&gt;cuenta&lt;/em&gt;">My <em>account</em></h1>
   </header>
+  <div class="ct-grid acc-auth" data-state="loading">
+  <section class="acc-in" aria-live="polite">
+    <p class="acc-hi"><span data-es="Hola,">Hello,</span> <b class="acc-name"></b></p>
+    <dl class="acc-data">
+      <div><dt data-es="Teléfono">Phone</dt><dd class="acc-phone"></dd></div>
+      <div><dt data-es="Correo">Email</dt><dd class="acc-email"></dd></div>
+    </dl>
+    <button class="pill acc-out" type="button"><span data-es="Cerrar sesión">Sign out</span></button>
+  </section>
+  <div class="acc-tabs" role="tablist">
+    <button type="button" role="tab" data-tab="signin" aria-selected="true" data-es="Iniciar sesión">Sign in</button>
+    <button type="button" role="tab" data-tab="signup" aria-selected="false" data-es="Crear cuenta">Create account</button>
+  </div>
+  <form class="ct-form acc-form" data-form="signin" novalidate>
+    <p class="ct-intro" data-es="Entra con tu número de teléfono.">Sign in with your phone number.</p>
+    <label class="ct-f"><span data-es="Teléfono">Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+52 55 1234 5678" required></label>
+    <label class="ct-f"><span data-es="Contraseña">Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="pill pill--dark ct-send" type="submit"><span data-es="Entrar">Sign in</span> <i>→</i></button>
+    <p class="ct-msg" role="status"></p>
+  </form>
+  <form class="ct-form acc-form" data-form="signup" novalidate hidden>
+    <p class="ct-intro" data-es="Crea tu cuenta para guardar tus datos y comprar más rápido.">Create your account to keep your details and check out faster.</p>
+    <label class="ct-f"><span data-es="Nombre completo">Full name</span><input name="name" type="text" autocomplete="name" required></label>
+    <label class="ct-f"><span data-es="Teléfono">Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+52 55 1234 5678" required></label>
+    <label class="ct-f"><span data-es="Correo">Email</span><input name="email" type="email" autocomplete="email" required></label>
+    <label class="ct-f"><span data-es="Contraseña (mínimo 6)">Password (6+ characters)</span><input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+    <input name="company" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" class="acc-hp">
+    <button class="pill pill--dark ct-send" type="submit"><span data-es="Crear cuenta">Create account</span> <i>+</i></button>
+    <p class="ct-msg" role="status"></p>
+  </form>
+  </div>
   <div class="ct-grid">
   <ol class="ct-list acc-list">
     <li><a href="#" data-open-bag><small>01</small><span class="ct-k" data-es="Tu bolsa">Your bag</span><span class="ct-v acc-bag"></span><i aria-hidden="true">→</i></a></li>
@@ -119,7 +150,7 @@
 <script src="bag.js?v=40"></script>
 <script src="navx.js?v=13"></script>
 <script src="legal.js?v=1"></script>
-<script src="account.js?v=1"></script>
+<script src="account.js?v=2"></script>
 <script src="launch.js?v=5"></script>
 <script src="news.js?v=1"></script>
 </body>

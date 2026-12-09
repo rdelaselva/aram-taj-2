@@ -858,3 +858,105 @@ def gh_add_sub(email, source, lang):
             if 'GitHub 409' not in str(e):
                 raise
     raise ValueError('Could not save, try again')
+
+
+# ── Cuentas de clientas: nombre, teléfono, correo y contraseña (hash) en el repo privado, customers.json ──
+PHONE_RE = re.compile(r'^\+?\d{8,15}$')
+USER_DAYS = 30
+
+
+def norm_phone(p):
+    p = re.sub(r'[\s\-().]', '', str(p or ''))
+    return p if PHONE_RE.match(p) else ''
+
+
+def _pw_hash(pw, salt=None):
+    salt = salt or os.urandom(16).hex()
+    return salt, hashlib.pbkdf2_hmac('sha256', pw.encode('utf-8'), bytes.fromhex(salt), 200000).hex()
+
+
+def _cust_local():
+    return os.path.join(os.environ.get('TMPDIR', '/tmp'), 'aramtaj-customers.json')
+
+
+def cust_read():
+    if not ledger_repo() and not os.environ.get('VERCEL'):  # solo en local, para probar
+        try:
+            return json.load(open(_cust_local())), None
+        except (OSError, ValueError):
+            return {'entries': []}, None
+    return gh_private_read('customers.json')
+
+
+def cust_write(data, sha, msg):
+    if not ledger_repo() and not os.environ.get('VERCEL'):
+        json.dump(data, open(_cust_local(), 'w'))
+        return
+    gh_private_write('customers.json', data, sha, msg)
+
+
+def _same_phone(a, b):
+    da, db = re.sub(r'\D', '', a), re.sub(r'\D', '', b)
+    return da == db or (len(da) >= 10 and len(db) >= 10 and da[-10:] == db[-10:])
+
+
+def cust_find(data, phone):
+    return next((c for c in data.get('entries', []) if _same_phone(c['phone'], phone)), None)
+
+
+def cust_public(c):
+    return {'name': c['name'], 'phone': c['phone'], 'email': c['email'], 'since': c.get('date', '')}
+
+
+def cust_signup(name, phone, email, pw):
+    for _ in range(3):
+        data, sha = cust_read()
+        if cust_find(data, phone):
+            raise KeyError('exists')
+        if any(c['email'] == email for c in data.get('entries', [])):
+            raise KeyError('email')
+        salt, h = _pw_hash(pw)
+        c = {'name': name, 'phone': phone, 'email': email, 'salt': salt, 'hash': h, 'date': time.strftime('%Y-%m-%d %H:%M', time.gmtime())}
+        data.setdefault('entries', []).insert(0, c)
+        try:
+            cust_write(data, sha, 'Customers: new account')
+            return c
+        except ValueError as e:
+            if 'GitHub 409' not in str(e):
+                raise
+    raise ValueError('Could not save, try again')
+
+
+def cust_check(phone, pw):
+    data, _ = cust_read()
+    c = cust_find(data, phone)
+    if not c:
+        return None
+    return c if hmac.compare_digest(_pw_hash(pw, c['salt'])[1], c['hash']) else None
+
+
+def user_token(phone):
+    exp = str(int(time.time() + USER_DAYS * 86400))
+    p = re.sub(r'\D', '', phone)
+    sig = hmac.new(_secret(), f'u|{p}|{exp}'.encode(), hashlib.sha256).hexdigest()
+    return f'{p}.{exp}.{sig}'
+
+
+def user_from_cookie(cookie):
+    for part in (cookie or '').split(';'):
+        k, _, v = part.strip().partition('=')
+        if k != 'at_user':
+            continue
+        p, exp, sig = (v.split('.') + ['', '', ''])[:3]
+        if not exp.isdigit() or int(exp) < time.time():
+            return ''
+        good = hmac.new(_secret(), f'u|{p}|{exp}'.encode(), hashlib.sha256).hexdigest()
+        return p if hmac.compare_digest(sig, good) else ''
+    return ''
+
+
+def user_cookie(tok, clear=False, secure=True):
+    sec = ' Secure;' if secure else ''
+    if clear:
+        return f'at_user=; HttpOnly;{sec} SameSite=Lax; Path=/; Max-Age=0'
+    return f'at_user={tok}; HttpOnly;{sec} SameSite=Lax; Path=/; Max-Age={USER_DAYS * 86400}'
