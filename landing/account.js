@@ -57,6 +57,13 @@
 
   fetch('/api/account', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : {}).then(j => show(j.user)).catch(() => show(null));
   if (location.hash === '#signup') tab('signup');
+  if (/[?&]next=bag/.test(location.search)) {
+    const n = document.createElement('p'); n.className = 'acc-need';
+    n.dataset.es = 'Crea tu cuenta (o inicia sesión) para añadir piezas a tu bolsa.';
+    n.textContent = es() ? n.dataset.es : 'Create your account (or sign in) to add pieces to your bag.';
+    n.style.cssText = 'grid-column:1/-1;margin:0 0 18px;font-family:var(--serif);font-style:italic;font-size:19px;color:#7a5c24';
+    box.prepend(n);
+  }
 
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-tab]');
@@ -77,7 +84,14 @@
     if (String(data.password || '').length < 6) return say('password');
     btn.disabled = true; say('wait', false);
     api({ action: f.dataset.form, ...data }).then(j => {
-      if (j.ok && j.user) { msg.textContent = ''; f.reset(); show(j.user); return; }
+      if (j.ok && j.user) {
+        msg.textContent = ''; f.reset(); show(j.user);
+        // Venía de "Add to bag": agrega la pieza y regresa a donde estaba
+        let item = null, next = '';
+        try { item = JSON.parse(sessionStorage.getItem('at_pending') || 'null'); next = sessionStorage.getItem('at_next') || ''; sessionStorage.removeItem('at_pending'); sessionStorage.removeItem('at_next'); } catch (e2) {}
+        if (item && window.AramBag) { AramBag.setUser(j.user); AramBag.add(item); if (next && next.charAt(0) === '/') location.href = next; }
+        return;
+      }
       say(j.status === 409 && j.error === 'email' ? 'emailtaken' : j.error);
     }).catch(() => say('net')).finally(() => { btn.disabled = false; });
   }));

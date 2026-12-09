@@ -16,10 +16,23 @@
   let items = read();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} listeners.forEach(fn => fn(items)); };
 
+  const acct = { known: false, ready: false, user: null };
+  acct.wait = fetch('/api/account', { credentials: 'same-origin' }).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+    .then(j => { acct.user = j.user || null; acct.ready = !!j.ready; acct.known = true; });
+  const askAccount = item => {
+    try { sessionStorage.setItem('at_pending', JSON.stringify(item)); sessionStorage.setItem('at_next', location.pathname + location.search); } catch (e) {}
+    location.href = 'account.html?next=bag#signup';
+  };
   const Bag = {
     items: () => items.slice(),
     has: id => items.some(i => i.id === id),
-    add(item) { if (!Bag.has(item.id)) { items.push(item); save(); } },
+    add(item) {
+      if (Bag.has(item.id)) return;
+      // Para añadir a la bolsa hay que tener cuenta: sin sesión, lleva a crear cuenta y la pieza se agrega al terminar
+      if (acct.ready && !acct.user) return askAccount(item);
+      if (!acct.known) { acct.wait.then(() => Bag.add(item)); return; }
+      items.push(item); save();
+    },
     remove(id) { items = items.filter(i => i.id !== id); save(); },
     toggle(item) { Bag.has(item.id) ? Bag.remove(item.id) : Bag.add(item); return Bag.has(item.id); },
     clear() { items = []; save(); },
@@ -27,6 +40,7 @@
     open: () => open(),
   };
   window.AramBag = Bag;
+  Bag.setUser = u => { acct.user = u || null; };
   // Otra pestaña cambió la bolsa
   addEventListener('storage', e => { if (e.key === KEY) { items = read(); listeners.forEach(fn => fn(items)); } });
 

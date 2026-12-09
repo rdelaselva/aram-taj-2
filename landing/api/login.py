@@ -28,7 +28,8 @@ class handler(Base):
             c = core.cust_find(core.cust_read()[0], p) if p else None
         except Exception:  # noqa: BLE001
             return self.send_json(503, {'error': 'not-configured'})
-        self.send_json(200, {'user': core.cust_public(c) if c else None})
+        ready = bool(core.ledger_repo()) or not os.environ.get('VERCEL')
+        self.send_json(200, {'user': core.cust_public(c) if c else None, 'ready': ready})
 
     def do_POST(self):
         if self._acct():
