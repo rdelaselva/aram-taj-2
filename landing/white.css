@@ -601,3 +601,6 @@ html:not(#_):not(#__):not(#___) .page-about main h2.big{font-size:clamp(24px,2.7
 
 /* Objetos: fotos verticales (2:3) completas dentro del marco, sin recorte */
 html:not(#_):not(#__):not(#___) .pc-slide--obj.is-tall img{object-fit:contain;background:#fff}
+
+/* Portada: el título y la frase aparecen ya acomodados (sin amontonarse mientras carga) */
+.hero.simple:not(.is-fit) :is(.hero__title,.hero__lede){visibility:hidden}
