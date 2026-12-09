@@ -605,7 +605,3 @@ html:not(#_):not(#__):not(#___) .pc-slide--obj.is-tall img{object-fit:contain;ba
 /* Portada: el título y la frase aparecen ya acomodados (sin amontonarse mientras carga) */
 .hero.simple:not(.is-fit) :is(.hero__title,.hero__lede){visibility:hidden}
 
-/* Objetos: foto horizontal completa dentro del marco 4:5, fondo de la misma foto difuminada */
-html:not(#_):not(#__):not(#___) .pc-slide--obj.is-fitw{position:relative;overflow:hidden}
-html:not(#_):not(#__):not(#___) .pc-slide--obj.is-fitw::before{content:"";position:absolute;inset:-40px;background:var(--bg) center/cover;filter:blur(28px) brightness(.92);z-index:0}
-html:not(#_):not(#__):not(#___) .pc-slide--obj.is-fitw img{position:relative;z-index:1;object-fit:contain;object-position:50% 50%;background:transparent}
