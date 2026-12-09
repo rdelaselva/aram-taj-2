@@ -55,6 +55,7 @@ function splitTitle(p, es) {
 
   // encuadre: la joya al centro de la foto (dato calculado en focus.js; si no hay, al centro)
   const focusOf = src => { const f = window.AramFocus && window.AramFocus[String(src).split('/').pop()]; return f ? ` style="object-position:${f}"` : ''; };
+  const FIT_WIDE = new Set(['vb-h002-d2.jpg', 'vb-h002-d3.jpg', 'vb-h002-d4.jpg']);
   function renderGallery() {
     const t = T[lang], name = lang === 'es' ? p.es : p.en;
     $('pc-gallery').innerHTML = `<div class="pc-slides" tabindex="0" aria-label="${esc(name)}">${imgs.map((src, i) => `
@@ -64,6 +65,8 @@ function splitTitle(p, es) {
     // Objetos: las fotos verticales (2:3) se ven completas dentro del marco
     if (p.cat === 'home') slides.querySelectorAll('.pc-slide img').forEach(im => {
       const mark = () => { if (im.naturalWidth) im.parentElement.classList.toggle('is-tall', im.naturalWidth / im.naturalHeight < 0.7); };
+      // Fotos horizontales donde el objeto no cabe en el marco 4:5: completa, con la misma foto difuminada de fondo
+      if (FIT_WIDE.has(im.getAttribute('src').split('/').pop())) { im.parentElement.classList.add('is-fitw'); im.parentElement.style.setProperty('--bg', `url("${im.getAttribute('src')}")`); }
       im.complete ? mark() : im.addEventListener('load', mark, { once: true });
     });
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
