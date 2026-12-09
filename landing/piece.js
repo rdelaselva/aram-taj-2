@@ -63,7 +63,7 @@ function splitTitle(p, es) {
     const slides = $('pc-gallery').querySelector('.pc-slides');
     // Objetos: solo las fotos muy horizontales se muestran completas (con fondo difuminado); el resto llena el marco
     slides.querySelectorAll('.pc-slide--obj img').forEach(im => {
-      const mark = () => { if (im.naturalWidth) im.parentElement.classList.toggle('is-wide', im.naturalWidth / im.naturalHeight > 1.2); };
+      const mark = () => { if (im.naturalWidth) { const r = im.naturalWidth / im.naturalHeight; im.parentElement.classList.toggle('is-wide', r > 1.2); im.parentElement.classList.toggle('is-tall', r < 0.76); } };
       im.complete ? mark() : im.addEventListener('load', mark, { once: true });
     });
     const dots = [...$('pc-gallery').querySelectorAll('.pc-dots button')];
