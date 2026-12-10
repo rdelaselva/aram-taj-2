@@ -68,7 +68,7 @@ def session_cookie(tok, clear=False, secure=True):
     return f'at_admin={tok}; HttpOnly;{sec} SameSite=Strict; Path=/; Max-Age={SESSION_HOURS * 3600}'
 
 
-CATS = ['rings', 'necklaces', 'earrings', 'bracelets', 'brooches', 'home']
+CATS = ['rings', 'necklaces', 'earrings', 'bracelets', 'brooches', 'sets', 'accessories', 'home']
 
 # Etiquetas legibles para el panel: (sección, etiqueta)
 LABELS = {
@@ -386,8 +386,14 @@ CAT_HEAD = '  // Catálogo real de Aram'
 
 
 def catalog_bounds(js):
-    a = js.index(CAT_HEAD)
-    start = js.index('\n', a) + 1
+    # La lista va dentro de "const PRODUCTS = [ … ];". Si su primera línea es un comentario
+    # ("// Catálogo real de Aram…", "// Catálogo de Aram (76 piezas…)", etc.), se reemplaza junto con la lista.
+    if CAT_HEAD in js:
+        a = js.index(CAT_HEAD)
+        start = js.index('\n', a) + 1
+    else:
+        a = js.index('\n', js.index('const PRODUCTS = [')) + 1
+        start = js.index('\n', a) + 1 if js[a:].lstrip(' ').startswith('//') else a
     end = js.index('\n];', start) + 1
     return a, start, end
 

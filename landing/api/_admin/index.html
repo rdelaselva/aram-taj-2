@@ -701,7 +701,7 @@ function adjustPhoto(src, fr, kind) {
   });
 }
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const CAT_ES = { rings: 'Rings', necklaces: 'Necklaces', earrings: 'Earrings', bracelets: 'Bracelets', brooches: 'Brooches', home: 'Objects' };
+const CAT_ES = { rings: 'Rings', necklaces: 'Necklaces', earrings: 'Earrings', bracelets: 'Bracelets', brooches: 'Brooches', sets: 'Sets', accessories: 'Accessories', home: 'Objects' };
 let data = null, original = '', tab = null, dirty = false;
 
 const status = (msg, kind = '') => { const s = $('#status'); s.textContent = msg; s.className = 'status ' + kind; };
