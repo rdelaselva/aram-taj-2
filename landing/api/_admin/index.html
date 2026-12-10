@@ -660,7 +660,7 @@ textarea:focus,input:focus,select:focus,textarea.changed,input.changed,select.ch
     <div class="frame" id="frame"><iframe id="pv" src="/index.html" title="Site preview"></iframe></div>
   </section>
 </div>
-<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic,.heic" hidden>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" hidden>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -1091,27 +1091,44 @@ const MAX_RAW = 3_200_000;
 function readRaw(file) {
   return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(new Error('Could not read the photo')); r.readAsDataURL(file); });
 }
-function shrink(file) {
+const isHeic = f => /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || '');
+let heicLib = null;
+function loadHeic() {
+  return heicLib || (heicLib = new Promise((ok, fail) => {
+    const s = document.createElement('script'); s.src = '/js/heic2any.min.js?v=1';
+    s.onload = () => ok(window.heic2any); s.onerror = () => { heicLib = null; fail(new Error('Could not load the HEIC converter — try again')); };
+    document.head.appendChild(s);
+  }));
+}
+function decode(src) {
+  return new Promise((ok, fail) => { const img = new Image(); img.onload = () => ok(img); img.onerror = fail; img.src = src; });
+}
+async function shrink(file) {
   if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= MAX_RAW) return readRaw(file);
-  return new Promise((ok, fail) => {
-    const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = async () => {
-      URL.revokeObjectURL(url);
-      let side = Math.max(img.naturalWidth, img.naturalHeight), out = '';
-      for (const [px, q] of [[side, .95], [3000, .93], [2400, .92], [2000, .9], [1800, .88]]) {
-        if (px > side) continue;
-        const k = px / side, c = document.createElement('canvas');
-        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-        let ctx; try { ctx = c.getContext('2d', { colorSpace: 'display-p3' }); } catch { ctx = null; }
-        (ctx || c.getContext('2d')).drawImage(img, 0, 0, c.width, c.height);
-        out = c.toDataURL('image/jpeg', q);
-        if (out.length * .75 <= MAX_RAW) break;
-      }
-      ok(out);
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('This photo format can’t be read here — use JPG or PNG')); };
-    img.src = url;
-  });
+  let img, url = URL.createObjectURL(file);
+  try { img = await decode(url); }  // Safari lee HEIC directo (con su color correcto)
+  catch {
+    URL.revokeObjectURL(url);
+    if (!isHeic(file)) throw new Error('This photo format can’t be read here — use JPG, PNG or HEIC');
+    status('Converting HEIC photo…');
+    const conv = await (await loadHeic())({ blob: file, toType: 'image/jpeg', quality: 0.95 });
+    const jpg = Array.isArray(conv) ? conv[0] : conv;
+    if (jpg.size <= MAX_RAW) return readRaw(jpg);
+    url = URL.createObjectURL(jpg); img = await decode(url);
+  }
+  URL.revokeObjectURL(url);
+  const side = Math.max(img.naturalWidth, img.naturalHeight);
+  let out = '';
+  for (const [px, q] of [[side, .95], [3000, .93], [2400, .92], [2000, .9], [1800, .88]]) {
+    if (px > side) continue;
+    const k = px / side, c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+    let ctx; try { ctx = c.getContext('2d', { colorSpace: 'display-p3' }); } catch { ctx = null; }
+    (ctx || c.getContext('2d')).drawImage(img, 0, 0, c.width, c.height);
+    out = c.toDataURL('image/jpeg', q);
+    if (out.length * .75 <= MAX_RAW) break;
+  }
+  return out;
 }
 const previews = new Map(); // ruta subida -> vista previa local (en línea la foto tarda ~1 min en publicarse)
 const srcOf = p => previews.get(p) || '/' + p;
