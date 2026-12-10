@@ -1,4 +1,4 @@
-"""GET /api/igfeed → {"posts": [...]} últimas publicaciones de Instagram (vía Behold.so).
+"""/api/igfeed (se sirve desde fx.py con ?ig=1: el plan de Vercel permite 12 funciones) → {"posts": [...]} últimas publicaciones de Instagram (vía Behold.so).
 
 El feed de Behold cobra/limita por cada vista. Antes cada visita al inicio lo pedía directo;
 ahora lo pide esta función y el CDN de Vercel guarda la respuesta 6 horas (y la sigue
@@ -23,8 +23,8 @@ def slim(p):
             'caption': (p.get('prunedCaption') or p.get('caption') or '')[:200]}
 
 
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
+def serve(self):
+    if True:
         try:
             with urllib.request.urlopen(urllib.request.Request(FEED, headers={'User-Agent': 'aramtaj-site'}), timeout=10) as r:
                 d = json.loads(r.read().decode('utf-8'))
@@ -45,5 +45,3 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, *a):
-        pass

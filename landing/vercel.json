@@ -25,6 +25,10 @@
     {
       "source": "/api/account",
       "destination": "/api/login?acct=1"
+    },
+    {
+      "source": "/api/igfeed",
+      "destination": "/api/fx?ig=1"
     }
   ],
   "functions": {
