@@ -720,8 +720,8 @@ async function load() {
   original = JSON.stringify(data);
   const sections = [...new Set(data.fields.map(f => f.section))];
   // En el orden de la página: portada → categorías → piezas → banner → New Arrivals → About me → Why
-  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'New Arrivals', 'New Arrivals · photos', 'Instagram photos', 'About me', 'Why Aram Taj'];
-  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'New Arrivals · photos' || t === 'Instagram photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
+  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'New Arrivals', 'New Arrivals · photos', 'About me', 'Why Aram Taj'];
+  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'New Arrivals · photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" aria-selected="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.t));
   await loadLedger();

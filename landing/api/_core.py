@@ -108,7 +108,6 @@ MOVE_LABELS = {
     'foot.photo': 'Footer photo',
 }
 IMG_LABELS = {f'cat.{c}': ('Objects' if c == 'home' else c.capitalize()) for c in CATS}
-IMG_LABELS.update({f'ig.{k}': f'Instagram photo {k}' for k in range(1, 7)})
 
 VOID = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source'}
 
