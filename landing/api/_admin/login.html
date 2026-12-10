@@ -21,7 +21,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;marg
 h1 em{color:#2b0f17}
 form{display:grid;gap:14px}
 label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input{width:100%;border:1px solid var(--line);background:#fff;border-radius:0;padding:15px 22px;font:inherit;font-size:15px;letter-spacing:.06em;text-align:center;transition:border-color .2s}
+input{width:100%;border:1px solid var(--line);background:#fff;border-radius:99px;padding:15px 22px;font:inherit;font-size:15px;letter-spacing:.06em;text-align:center;transition:border-color .2s}
 input:focus{outline:none;border-color:var(--gold)}
 .field{position:relative}
 .field input{padding-left:52px;padding-right:52px}
@@ -33,13 +33,24 @@ input:focus{outline:none;border-color:var(--gold)}
 .eye[aria-pressed="true"] .open{display:none}
 .eye[aria-pressed="true"] .shut{display:block}
 input[aria-invalid="true"]{border-color:var(--err)}
-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:8px 8px 8px 22px;border:1px solid var(--ink);border-radius:0;background:none;font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background .3s,color .3s;justify-self:center}
+button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:8px 8px 8px 22px;border:1px solid var(--ink);border-radius:99px;background:none;font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background .3s,color .3s;justify-self:center}
 button i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
 button:hover{background:var(--ink);color:var(--bg)}
 button:hover i{background:var(--bg);color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}
 .msg{min-height:20px;font-size:13px;color:var(--err)}
 .note{margin-top:26px;font-size:12px;color:var(--mute)}
+
+:root{--gold:#a3823f}
+img[alt="Aram Taj"]{filter:invert(.52) sepia(.32) saturate(5.6) hue-rotate(358deg) brightness(.88)}
+h1 em{color:#a3823f}
+input{border:0!important;border-bottom:1px solid #d6cbb9!important;border-radius:0!important;background:transparent!important;color:#a3823f}
+input:focus{border-bottom-color:#a3823f!important}
+button:not(.eye){border-color:rgba(163,130,63,.75);color:#a3823f}
+button:not(.eye) i{background:#a3823f;color:#fff}
+button:not(.eye):hover{background:#a3823f;color:#fff}
+button:not(.eye):hover i{background:#fff;color:#a3823f}
+.eye{color:#a3823f}
 </style>
 </head>
 <body>
