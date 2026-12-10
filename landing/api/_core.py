@@ -106,6 +106,8 @@ MOVE_LABELS = {
     'cats.title': 'Shop by category · title', 'cats.list': 'Shop by category · list', 'cats.cards': 'Shop by category · cards',
     'na.carousel': 'Collection carousel', 'about.photo': 'About me · photo', 'about.button': 'About me · button',
     'foot.photo': 'Footer photo',
+    'sc.title': 'Shop by category · title', 'sc.orn': 'Shop by category · ornament', 'sc.cards': 'Shop by category · cards',
+    'banner.facts': 'Banner · facts', 'ig.title': 'Instagram · title', 'ig.handle': 'Instagram · @handle', 'ig.grid': 'Instagram · photos',
 }
 IMG_LABELS = {f'cat.{c}': ('Objects' if c == 'home' else c.capitalize()) for c in CATS}
 

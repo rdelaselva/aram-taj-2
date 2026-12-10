@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="img/aramtaj-isotipo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=250">
+<link rel="stylesheet" href="style.css?v=251">
 <link rel="stylesheet" href="theme-wine.css?v=11">
 <link rel="stylesheet" href="hero-video.css?v=9">
 <link rel="stylesheet" href="sc.css?v=10">
@@ -140,10 +140,10 @@
 <!-- CATEGORÍAS: paneles que se abren (primo de New Arrivals): las 6 a la vista, la elegida se abre grande -->
 <section class="sc" id="categories" aria-labelledby="scT">
   <header class="sc__head">
-    <h2 class="big" id="scT" data-es="Compra por &lt;em&gt;categoría&lt;/em&gt;">Shop by <em>category</em></h2>
-    <span class="sc__orn" aria-hidden="true"><i></i>✦<i></i></span>
+    <h2 class="big" id="scT" data-move="sc.title" data-es="Compra por &lt;em&gt;categoría&lt;/em&gt;">Shop by <em>category</em></h2>
+    <span class="sc__orn" aria-hidden="true" data-move="sc.orn"><i></i>✦<i></i></span>
   </header>
-  <div class="scp-row" id="scRow">
+  <div class="scp-row" id="scRow" data-move="sc.cards">
     <a class="scp on" href="shop.html?c=rings" data-c="rings">
       <img data-edit-img="cat.rings" src="img/cat-rings-c.jpg?v=4" alt="" style="object-position:50% 40%" loading="lazy" decoding="async">
       <span class="scp__strip"><i>Nº 01</i><b data-es="Anillos">Rings</b></span>
@@ -191,7 +191,7 @@
 <section class="about" id="nosotros">
   <p class="about__eyebrow" data-edit="banner.eyebrow" data-edit-type="eyebrow2" data-es="&lt;span&gt;Joyería vintage firmada y curada&lt;/span&gt;&lt;i&gt; · &lt;/i&gt;&lt;span&gt;Seleccionada a mano en Europa&lt;/span&gt;"><span>Curated signed vintage jewelry</span><i> · </i><span>Handpicked across Europe</span></p>
   <h2 class="about__text" data-words data-edit="banner.text" data-es="Hay piezas demasiado especiales como para encontrarlas dos veces.">Some pieces are simply too special to come across twice.</h2>
-  <ul class="facts">
+  <ul class="facts" data-move="banner.facts">
     <li data-edit="banner.fact1" data-es="Piezas únicas">One of one</li>
     <li data-edit="banner.fact2" data-es="Piezas firmadas">Signed pieces</li>
     <li data-edit="banner.fact3" data-es="Años 60 – 90">1960s – 1990s</li>
@@ -254,10 +254,10 @@
 <!-- INSTAGRAM: galería que lleva a la cuenta oficial -->
 <section class="ig" id="instagram" aria-labelledby="igT" data-feed="/api/igfeed">
   <header class="ig__head">
-    <h2 class="big big--md" id="igT" data-es="&lt;em&gt;Instagram&lt;/em&gt;"><em>Instagram</em></h2>
-    <a class="ig__handle" href="https://www.instagram.com/vintagebijouxbyaramtaj/" target="_blank" rel="noopener">@vintagebijouxbyaramtaj</a>
+    <h2 class="big big--md" id="igT" data-move="ig.title" data-es="&lt;em&gt;Instagram&lt;/em&gt;"><em>Instagram</em></h2>
+    <a class="ig__handle" data-move="ig.handle" href="https://www.instagram.com/vintagebijouxbyaramtaj/" target="_blank" rel="noopener">@vintagebijouxbyaramtaj</a>
   </header>
-  <ul class="ig__grid">
+  <ul class="ig__grid" data-move="ig.grid">
     <li><a href="https://www.instagram.com/vintagebijouxbyaramtaj/" target="_blank" rel="noopener" aria-label="View on Instagram" data-es-attr="aria-label:Ver en Instagram"><img data-edit-img="ig.1" src="img/ig/ig-1.jpg?v=3" alt="Gold snake chain pendant hanging from a wooden door handle" data-es-attr="alt:Collar de cadena dorada colgado de una manija de madera" width="720" height="960" loading="lazy" decoding="async"><span class="ig__ov"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="dot"/></svg></span></a></li>
     <li><a href="https://www.instagram.com/vintagebijouxbyaramtaj/" target="_blank" rel="noopener" aria-label="View on Instagram" data-es-attr="aria-label:Ver en Instagram"><img data-edit-img="ig.2" src="img/ig/ig-2.jpg?v=3" alt="Multi-strand faux pearl necklace with a gingerbread plush" data-es-attr="alt:Collar de varios hilos de perla de imitación con un muñeco de jengibre" width="720" height="960" loading="lazy" decoding="async"><span class="ig__ov"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="dot"/></svg></span></a></li>
     <li><a href="https://www.instagram.com/vintagebijouxbyaramtaj/" target="_blank" rel="noopener" aria-label="View on Instagram" data-es-attr="aria-label:Ver en Instagram"><img data-edit-img="ig.3" src="img/ig/ig-3.jpg?v=3" alt="Pair of silver bird salt cellars with spoons on marble" data-es-attr="alt:Par de saleros de plata en forma de ave con cucharitas sobre mármol" width="720" height="960" loading="lazy" decoding="async"><span class="ig__ov"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" class="dot"/></svg></span></a></li>

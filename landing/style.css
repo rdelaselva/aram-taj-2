@@ -1639,6 +1639,6 @@ html.lb-open{overflow:hidden}
 /* Títulos y textos movidos o agrandados desde el admin: solo en computadora, sin empujar nada alrededor */
 @media (min-width:801px) and (min-aspect-ratio:801/1000), (min-width:1101px), (min-aspect-ratio:1301/1000){
   [data-edit][style*="--ed-"],[data-move][style*="--ed-"]{translate:calc(var(--ed-x,0) * var(--u)) calc(var(--ed-y,0) * var(--u));scale:var(--ed-s,1)}
-  [data-edit][style*="--ed-i:1"]{display:inline-block}
+  [data-edit][style*="--ed-i:1"],[data-move][style*="--ed-i:1"]{display:inline-block}
 }
 
