@@ -119,7 +119,7 @@ function renderGrid() {
 
   if (!list.length) {
     gridEl.innerHTML = `<div class="cp-empty"><img src="img/aramtaj-isotipo.svg" alt=""><h2>${t.soon}</h2><p>${t.soonSub}</p>
-      <a class="pill" href="https://wa.me/447734884545" target="_blank" rel="noopener">WhatsApp <i>+</i></a></div>`;
+      <a class="pill" href="https://wa.me/528119997720" target="_blank" rel="noopener">WhatsApp <i>+</i></a></div>`;
     return;
   }
   // Piezas con "cardsIn": en esa categoría se muestran con una tarjeta por foto (misma pieza, mismo precio y bolsa)

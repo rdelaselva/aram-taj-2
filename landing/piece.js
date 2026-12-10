@@ -15,7 +15,7 @@ function splitTitle(p, es) {
 /* Ficha de cada pieza: piece.html?id=vb-r001 — fotos, firma, década, medidas, estado, bolsa y WhatsApp.
    Las piezas vienen de catalog.js (PRODUCTS / CATS). */
 (() => {
-  const WA = 'https://wa.me/447734884545'; // WhatsApp de Aram (+44 7734 884545)
+  const WA = 'https://wa.me/528119997720'; // WhatsApp de Aram (+52 81 1999 7720)
   const id = new URLSearchParams(location.search).get('id');
   const keyOf = p => p.id || p.img + p.en;
   const p = PRODUCTS.find(x => keyOf(x) === id);
