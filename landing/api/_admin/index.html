@@ -738,9 +738,9 @@ async function load() {
   if (data.error) { status(data.error, 'err'); return; }
   original = JSON.stringify(data);
   const sections = [...new Set(data.fields.map(f => f.section))];
-  // En el orden de la página: portada → categorías → piezas → banner → New Arrivals → About me → Why
-  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'New Arrivals', 'New Arrivals · photos', 'About me', 'Why Aram Taj'];
-  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'New Arrivals · photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
+  // En el orden de la página: portada → categorías → piezas → banner → Collection → About me → Why
+  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'Collection', 'Collection · photos', 'About me', 'Why Aram Taj'];
+  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'Collection · photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" aria-selected="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.t));
   await loadLedger();
@@ -771,7 +771,7 @@ function autoTranslate(id, text, apply) {
 }
 function isManual(obj, f) { return manualItem.get(obj)?.has(f); }
 function setManual(obj, f) { if (!manualItem.has(obj)) manualItem.set(obj, new Set()); manualItem.get(obj).add(f); }
-// Enlaza los campos EN/ES de una pieza (New Arrivals o catálogo)
+// Enlaza los campos EN/ES de una pieza (Collection o catálogo)
 function wireItem(el, it) {
   [['en', 'es'], ['den', 'des']].forEach(([en, es]) => {
     const inEn = el.querySelector(`[data-f="${en}"]`), inEs = el.querySelector(`[data-f="${es}"]`);
@@ -789,7 +789,7 @@ function wireItem(el, it) {
 
 let lastSiteTab = null;
 // Título grande de cada sección (en el panel) y la píldora que se desliza en el menú principal
-const TITLES = { 'Accounts': 'Sales', 'Banner "Some pieces…"': 'The banner', 'New Arrivals · photos': 'New Arrivals photos', 'Why Aram Taj': 'Why Aram Taj' };
+const TITLES = { 'Accounts': 'Sales', 'Banner "Some pieces…"': 'The banner', 'Collection · photos': 'Collection photos', 'Why Aram Taj': 'Why Aram Taj' };
 function placeNav() {
   const nav = $('#mainnav'), b = nav && nav.querySelector('[aria-pressed="true"]');
   if (!b) return;
@@ -810,7 +810,7 @@ function show(t) {
   if (t === 'Accounts') return renderAccounts(p);
   if (t === 'Subscribers') return renderSubs(p);
   if (t === 'Pieces by category') return renderCatalog(p);
-  if (t === 'New Arrivals · photos') return renderNA(p);
+  if (t === 'Collection · photos') return renderNA(p);
   if (t === 'Category photos') return renderImgs(p);
   if (t === 'Instagram photos') return renderImgs(p, true);
   const fields = data.fields.filter(f => f.section === t);
@@ -846,7 +846,7 @@ const rows = v => Math.min(6, Math.max(1, Math.ceil(String(v).length / 34) + (St
 
 function renderNA(p) {
   const items = data.na;
-  p.innerHTML = `<p class="hint">The New Arrivals carousel. Change the photo, the name, the category it links to and the order. The short description appears in the shop.</p>
+  p.innerHTML = `<p class="hint">The Collection carousel. Change the photo, the name, the category it links to and the order. The short description appears in the shop.</p>
     <div class="na">${items.map((it, i) => `
       <div class="item" data-i="${i}">
         <div class="thumb"><img src="${esc(srcOf(it.img))}" alt=""${frStyle(it.frame)}><button class="adj" data-act="adj" aria-label="Move or zoom the photo">Adjust</button><button data-act="photo">Change photo</button></div>
@@ -878,12 +878,12 @@ function renderNA(p) {
     el.querySelector('[data-act="up"]').onclick = () => { [items[i - 1], items[i]] = [items[i], items[i - 1]]; renderNA(p); markDirty(); };
     el.querySelector('[data-act="down"]').onclick = () => { [items[i + 1], items[i]] = [items[i], items[i + 1]]; renderNA(p); markDirty(); };
     el.querySelector('[data-act="del"]').onclick = () => {
-      if (items.length === 1) return status('New Arrivals needs at least one piece', 'err');
-      if (confirm(`Remove "${it.en}" from New Arrivals?`)) { items.splice(i, 1); renderNA(p); markDirty(); }
+      if (items.length === 1) return status('Collection needs at least one piece', 'err');
+      if (confirm(`Remove "${it.en}" from Collection?`)) { items.splice(i, 1); renderNA(p); markDirty(); }
     };
   });
   $('#addNA').onclick = () => pick(async path => { const it = { img: path, frame: null, cat: 'necklaces', en: '', es: '', den: '', des: '' }; items.push(it); renderNA(p); markDirty(); p.scrollTop = p.scrollHeight; const f = await adjustPhoto(path, null, FR_NA); if (f !== undefined) { it.frame = f; renderNA(p); p.scrollTop = p.scrollHeight; } });
-  focusPreview('New Arrivals');
+  focusPreview('Collection');
 }
 
 let curCat = 'rings', query = '';
@@ -1117,7 +1117,7 @@ $('#file').addEventListener('change', async e => {
 });
 
 async function saveSite(msg) {
-  for (const it of data.na) if (!it.en.trim()) { show('New Arrivals · photos'); status('Every New Arrivals piece needs a name', 'err'); return false; }
+  for (const it of data.na) if (!it.en.trim()) { show('Collection · photos'); status('Every Collection piece needs a name', 'err'); return false; }
   for (const it of data.catalog) if (!it.en.trim()) { curCat = it.cat; show('Pieces by category'); status('A piece in ' + CAT_ES[it.cat] + ' has no name', 'err'); return false; }
   $('#save').disabled = true; status('Saving…'); showUndo(null);
   const note = msg || ('Changes in ' + (TITLES[tab] || tab || 'the site') + ' saved');
@@ -1229,7 +1229,7 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (!$('#save').disabled) $('#save').click(); } });
 
 // Lleva la vista previa a la sección que se edita
-const ANCHOR = { 'Hero': 'top', 'Banner "Some pieces…"': 'nosotros', 'New Arrivals': 'coleccion', 'About me': 'about-me', 'Why Aram Taj': 'why', 'Shop by category': 'categories', 'Instagram photos': 'instagram' };
+const ANCHOR = { 'Hero': 'top', 'Banner "Some pieces…"': 'nosotros', 'Collection': 'coleccion', 'About me': 'about-me', 'Why Aram Taj': 'why', 'Shop by category': 'categories', 'Instagram photos': 'instagram' };
 let stayPreview = false;   // el clic vino de la vista previa: no moverla
 function focusPreview(t) {
   if (stayPreview) return;

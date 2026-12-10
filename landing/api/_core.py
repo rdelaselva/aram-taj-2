@@ -84,10 +84,10 @@ LABELS = {
     'banner.fact2': ('Banner "Some pieces…"', 'Fact 2'),
     'banner.fact3': ('Banner "Some pieces…"', 'Fact 3'),
     'banner.fact4': ('Banner "Some pieces…"', 'Fact 4'),
-    'na.tag': ('New Arrivals', 'Label'),
-    'na.title': ('New Arrivals', 'Title'),
-    'na.intro': ('New Arrivals', 'Intro text'),
-    'na.marquee': ('New Arrivals', 'Scrolling ribbon'),
+    'na.tag': ('Collection', 'Label'),
+    'na.title': ('Collection', 'Title'),
+    'na.intro': ('Collection', 'Intro text'),
+    'na.marquee': ('Collection', 'Scrolling ribbon'),
     'about.tag': ('About me', 'Label'),
     'about.title': ('About me', 'Title'),
     'about.p1': ('About me', 'Paragraph 1'),
@@ -104,7 +104,7 @@ HIDDEN = {'hero.eyebrow', 'hero.meta', 'hero.caption.tag', 'hero.caption.name', 
 MOVE_LABELS = {
     'hero.wordmark': 'ARAM TAJ wordmark', 'hero.buttons': 'Hero buttons',
     'cats.title': 'Shop by category · title', 'cats.list': 'Shop by category · list', 'cats.cards': 'Shop by category · cards',
-    'na.carousel': 'New Arrivals carousel', 'about.photo': 'About me · photo', 'about.button': 'About me · button',
+    'na.carousel': 'Collection carousel', 'about.photo': 'About me · photo', 'about.button': 'About me · button',
     'foot.photo': 'Footer photo',
 }
 IMG_LABELS = {f'cat.{c}': ('Objects' if c == 'home' else c.capitalize()) for c in CATS}
@@ -345,7 +345,7 @@ def write_na(src, items):
     src, k1 = re.subn(r'(<ul class="nac-track">\n).*?(      </ul>)', lambda m: m.group(1) + slides + m.group(2), src, count=1, flags=re.S)
     src, k2 = re.subn(r'(<div class="nac-dots"[^>]*>).*?(</div>)', lambda m: m.group(1) + dots + m.group(2), src, count=1, flags=re.S)
     if not (k1 and k2):
-        raise ValueError('Could not find the New Arrivals carousel in index.html')
+        raise ValueError('Could not find the Collection carousel in index.html')
     n = len(items)
     src = re.sub(r'(<span class="tag tag--plain" data-edit="na.count"[^>]*data-es=")[^"]*(">)[^<]*(</span>)',
                  lambda m: f'{m.group(1)}{n:02d} piezas{m.group(2)}{n:02d} {"piece" if n == 1 else "pieces"}{m.group(3)}', src, count=1)
@@ -547,7 +547,7 @@ def apply_content(src, js, data):
                 it['cat'] = 'necklaces'
             clean.append(it)
         if not clean:
-            raise ValueError('New Arrivals needs at least one piece with a photo and a name')
+            raise ValueError('Collection needs at least one piece with a photo and a name')
         src = write_na(src, clean)
         new_js = js = write_shop_na(js, clean)
     cat_items = data.get('catalog')
