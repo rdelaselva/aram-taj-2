@@ -643,9 +643,9 @@ def translate(text):
 
 
 
-def upload_name(name):
+def upload_name(name, ext='jpg'):
     base = re.sub(r'[^a-z0-9]+', '-', os.path.splitext(name or 'foto')[0].lower()).strip('-') or 'photo'
-    return f'img/uploads/{base[:40]}-{time.strftime("%Y%m%d-%H%M%S")}.jpg'
+    return f'img/uploads/{base[:40]}-{time.strftime("%Y%m%d-%H%M%S")}.{ext}'
 
 
 # ---------- GitHub (admin en línea) ----------

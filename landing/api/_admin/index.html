@@ -1082,20 +1082,32 @@ function renderImgs(p, ig) {
   focusPreview(ig ? 'Instagram photos' : 'Shop by category');
 }
 
-// Subir foto: el servidor la optimiza (1800 px) y la guarda en img/uploads/
+// Subir foto: se guarda original en img/uploads/
 let onPick = null;
 function pick(cb) { onPick = cb; $('#file').value = ''; $('#file').click(); }
-// Reduce la foto en el navegador (máx. 1800 px, JPEG) y la sube; sirve igual en local y en Vercel.
+// Sube la foto tal cual (mismos bytes, mismo perfil de color). Solo si pesa más de lo que Vercel acepta
+// (o es HEIC) se reduce, conservando el espacio de color Display P3 del iPhone para que no cambie el tono.
+const MAX_RAW = 3_200_000;
+function readRaw(file) {
+  return new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => fail(new Error('Could not read the photo')); r.readAsDataURL(file); });
+}
 function shrink(file) {
+  if (/^image\/(jpeg|png|webp)$/.test(file.type) && file.size <= MAX_RAW) return readRaw(file);
   return new Promise((ok, fail) => {
     const img = new Image(), url = URL.createObjectURL(file);
-    img.onload = () => {
-      const k = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    img.onload = async () => {
       URL.revokeObjectURL(url);
-      ok(c.toDataURL('image/jpeg', 0.84));
+      let side = Math.max(img.naturalWidth, img.naturalHeight), out = '';
+      for (const [px, q] of [[side, .95], [3000, .93], [2400, .92], [2000, .9], [1800, .88]]) {
+        if (px > side) continue;
+        const k = px / side, c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        let ctx; try { ctx = c.getContext('2d', { colorSpace: 'display-p3' }); } catch { ctx = null; }
+        (ctx || c.getContext('2d')).drawImage(img, 0, 0, c.width, c.height);
+        out = c.toDataURL('image/jpeg', q);
+        if (out.length * .75 <= MAX_RAW) break;
+      }
+      ok(out);
     };
     img.onerror = () => { URL.revokeObjectURL(url); fail(new Error('This photo format can’t be read here — use JPG or PNG')); };
     img.src = url;
