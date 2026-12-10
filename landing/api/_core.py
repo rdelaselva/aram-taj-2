@@ -15,8 +15,8 @@ from html.parser import HTMLParser
 # ---------- Código de acceso ----------
 # Solo se guarda el hash (PBKDF2-SHA256) del código, nunca el código en texto.
 # Para cambiarlo: python3 -c "import hashlib,os;s=os.urandom(16).hex();print(s, hashlib.pbkdf2_hmac('sha256', b'NUEVO', bytes.fromhex(s), 200000).hex())"
-CODE_SALT = '6dd67bb5fbf8b2f9458055037e3f3105'
-CODE_HASH = '0798f33097a3af1f5ba9e958a2c35dfc07660fe3cd864dbc37663b4b1dd56135'
+CODE_SALT = 'b962e1fe983715eed42aebf9fb5c242f'
+CODE_HASH = '6c8e1b416b85ce6835171f04651bcf58b05050b2f72e7f970cc0ec5b16413918'
 SESSION_HOURS = 12
 
 
