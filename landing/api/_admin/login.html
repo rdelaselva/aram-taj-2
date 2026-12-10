@@ -8,20 +8,20 @@
 <link rel="icon" href="/img/aramtaj-isotipo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f3ef;--paper:#fbf9f6;--ink:#1b1916;--mute:#6f6a63;--line:#e2ddd5;--gold:#a88a5a;--gold-text:#86693c;--err:#9b2c2c;--serif:"Instrument Serif",Georgia,serif;--sans:"Inter",system-ui,sans-serif}
+:root{--bg:#ffffff;--paper:#ffffff;--ink:#2b0f17;--mute:#7c6a6f;--line:#eadfcf;--gold:#a3823f;--gold-text:#8a6c30;--err:#9b2c2c;--serif:"Tinos","Times New Roman",Times,serif;--sans:"Inter",system-ui,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);display:grid;place-items:center;padding:24px;-webkit-font-smoothing:antialiased}
-::selection{background:#e8dcc6}
+::selection{background:#e9dcc8}
 main{width:min(380px,100%);text-align:center}
 img{height:64px;margin-bottom:26px}
 h1{font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.05;margin:10px 0 30px}
-h1 em{color:#5b4a35}
+h1 em{color:#2b0f17}
 form{display:grid;gap:14px}
 label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-input{width:100%;border:1px solid var(--line);background:#fff;border-radius:99px;padding:15px 22px;font:inherit;font-size:15px;letter-spacing:.06em;text-align:center;transition:border-color .2s}
+input{width:100%;border:1px solid var(--line);background:#fff;border-radius:0;padding:15px 22px;font:inherit;font-size:15px;letter-spacing:.06em;text-align:center;transition:border-color .2s}
 input:focus{outline:none;border-color:var(--gold)}
 .field{position:relative}
 .field input{padding-left:52px;padding-right:52px}
@@ -33,7 +33,7 @@ input:focus{outline:none;border-color:var(--gold)}
 .eye[aria-pressed="true"] .open{display:none}
 .eye[aria-pressed="true"] .shut{display:block}
 input[aria-invalid="true"]{border-color:var(--err)}
-button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:8px 8px 8px 22px;border:1px solid var(--ink);border-radius:99px;background:none;font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background .3s,color .3s;justify-self:center}
+button{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:8px 8px 8px 22px;border:1px solid var(--ink);border-radius:0;background:none;font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;cursor:pointer;transition:background .3s,color .3s;justify-self:center}
 button i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
 button:hover{background:var(--ink);color:var(--bg)}
 button:hover i{background:var(--bg);color:var(--ink)}
@@ -45,7 +45,7 @@ button:disabled{opacity:.5;cursor:default}
 <body>
 <main>
   <img src="/img/aramtaj-isotipo.svg" alt="Aram Taj">
-  <h1>Admin <em>access</em></h1>
+  <h1 style="color:#a3823f">Admin <em>access</em></h1>
   <form id="f">
     <label for="code">Access code</label>
     <div class="field">
