@@ -649,6 +649,7 @@ const frStyle = f => f ? ` style="${frameCss(f)}"` : '';
 // Cómo se ve la foto en el sitio (proporción de cada tarjeta)
 const FR_SHOP = { views: [{ label: 'Shop card', r: 3 / 4 }], def: '50 50 1' };
 const FR_CAT = { views: [{ label: 'Category card', r: 1 }], def: '50 50 1' };
+const FR_IG = { views: [{ label: 'Instagram tile', r: 0.75 }], def: '50 50 1' };
 const FR_NA = { views: [{ label: 'Computer', r: 3 / 2 }, { label: 'Phone', r: 289 / 523 }], def: '50 40 1', hs: ['min(44vh,380px)', 'min(44vh,380px)'], hm: ['min(26dvh,calc((100vw - 32px) / 1.5))', '34dvh'] };
 // Abre el editor; devuelve el encuadre nuevo, null (sin encuadre) o undefined (cancelado)
 function adjustPhoto(src, fr, kind) {
@@ -719,8 +720,8 @@ async function load() {
   original = JSON.stringify(data);
   const sections = [...new Set(data.fields.map(f => f.section))];
   // En el orden de la página: portada → categorías → piezas → banner → New Arrivals → About me → Why
-  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'New Arrivals', 'New Arrivals · photos', 'About me', 'Why Aram Taj'];
-  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'New Arrivals · photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
+  const ORDER = ['Hero', 'Category photos', 'Pieces by category', 'Banner "Some pieces…"', 'New Arrivals', 'New Arrivals · photos', 'Instagram photos', 'About me', 'Why Aram Taj'];
+  const tabs = [...ORDER.filter(t => t.includes('ategor') || t === 'New Arrivals · photos' || t === 'Instagram photos' || sections.includes(t)), ...sections.filter(t => !ORDER.includes(t))];
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" aria-selected="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.t));
   await loadLedger();
@@ -792,6 +793,7 @@ function show(t) {
   if (t === 'Pieces by category') return renderCatalog(p);
   if (t === 'New Arrivals · photos') return renderNA(p);
   if (t === 'Category photos') return renderImgs(p);
+  if (t === 'Instagram photos') return renderImgs(p, true);
   const fields = data.fields.filter(f => f.section === t);
   p.innerHTML = `<p class="hint tip"><code>*word*</code> = italics · Enter = new line · the Spanish fills itself in (edit it and it stays)</p>` +
     fields.map(f => `
@@ -1048,13 +1050,15 @@ function editPiece(orig) {
 // si se marcó vendida desde la ficha, ofrece registrar la venta en Cuentas
 function askSaleAfter(name) { const it = data.catalog.find(x => x.en === name); if (it) askSale(it, true); }
 
-function renderImgs(p) {
-  p.innerHTML = `<p class="hint">The photos on the "Shop by category" cards. The Rings card uses the hero photo (it is part of the zoom animation) and is not changed here.</p>
-    <div class="imgs">${data.images.map((im, i) => `
+function renderImgs(p, ig) {
+  const pre = ig ? 'ig.' : 'cat.', FR = ig ? FR_IG : FR_CAT;
+  const list = data.images.map((im, i) => [im, i]).filter(([im]) => im.key.startsWith(pre));
+  p.innerHTML = `<p class="hint">${ig ? 'The 6 photos of the Instagram section on the home page. Each one opens Aram\'s Instagram.' : 'The photos on the 8 "Shop by category" cards of the home page.'}</p>
+    <div class="imgs">${list.map(([im, i]) => `
       <div class="imgcard"><div class="thumb"><img src="${esc(srcOf(im.src))}" alt=""${frStyle(im.frame)}><button class="adj" data-adj="${i}" aria-label="Move or zoom the photo">Adjust</button><button data-i="${i}">Change photo</button></div><p>${esc(im.label)}</p></div>`).join('')}</div>`;
-  p.querySelectorAll('.thumb [data-i]').forEach(b => b.onclick = () => pick(async path => { const im = data.images[+b.dataset.i]; im.src = path; im.frame = null; renderImgs(p); markDirty(); const f = await adjustPhoto(path, null, FR_CAT); if (f !== undefined) { im.frame = f; renderImgs(p); } }));
-  p.querySelectorAll('.thumb [data-adj]').forEach(b => b.onclick = async () => { const im = data.images[+b.dataset.adj]; const f = await adjustPhoto(im.src, im.frame, FR_CAT); if (f !== undefined) { im.frame = f; renderImgs(p); markDirty(); } });
-  focusPreview('Shop by category');
+  p.querySelectorAll('.thumb [data-i]').forEach(b => b.onclick = () => pick(async path => { const im = data.images[+b.dataset.i]; im.src = path; im.frame = null; renderImgs(p, ig); markDirty(); const f = await adjustPhoto(path, null, FR); if (f !== undefined) { im.frame = f; renderImgs(p, ig); } }));
+  p.querySelectorAll('.thumb [data-adj]').forEach(b => b.onclick = async () => { const im = data.images[+b.dataset.adj]; const f = await adjustPhoto(im.src, im.frame, FR); if (f !== undefined) { im.frame = f; renderImgs(p, ig); markDirty(); } });
+  focusPreview(ig ? 'Instagram photos' : 'Shop by category');
 }
 
 // Subir foto: el servidor la optimiza (1800 px) y la guarda en img/uploads/
@@ -1206,7 +1210,7 @@ addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.retur
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (!$('#save').disabled) $('#save').click(); } });
 
 // Lleva la vista previa a la sección que se edita
-const ANCHOR = { 'Hero': 'top', 'Banner "Some pieces…"': 'nosotros', 'New Arrivals': 'coleccion', 'About me': 'about-me', 'Why Aram Taj': 'why', 'Shop by category': null };
+const ANCHOR = { 'Hero': 'top', 'Banner "Some pieces…"': 'nosotros', 'New Arrivals': 'coleccion', 'About me': 'about-me', 'Why Aram Taj': 'why', 'Shop by category': 'categories', 'Instagram photos': 'instagram' };
 let stayPreview = false;   // el clic vino de la vista previa: no moverla
 function focusPreview(t) {
   if (stayPreview) return;
@@ -1558,8 +1562,9 @@ function editFromPreview(key, isImg) {
   stayPreview = true;
   try {
     if (isImg) {
-      show('Category photos');
-      const i = data.images.findIndex(im => im.key === key);
+      const ig = key.startsWith('ig.');
+      show(ig ? 'Instagram photos' : 'Category photos');
+      const i = data.images.filter(im => im.key.startsWith(ig ? 'ig.' : 'cat.')).findIndex(im => im.key === key);
       const card = $('#panel').querySelectorAll('.imgcard')[i];
       if (card) { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); flash(card); }
       return;

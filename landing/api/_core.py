@@ -98,6 +98,9 @@ LABELS = {
 for k in range(1, 5):
     LABELS[f'why.{k}.title'] = ('Why Aram Taj', f'Point {k} · title')
     LABELS[f'why.{k}.text'] = ('Why Aram Taj', f'Point {k} · text')
+# Partes que siguen en el HTML pero ya no se ven en la página actual: el panel no las muestra
+HIDDEN = {'hero.eyebrow', 'hero.meta', 'hero.caption.tag', 'hero.caption.name', 'hero.caption.type',
+          'na.tag', 'na.intro', 'na.marquee', 'cats.title', 'cats.list', 'cats.cards'}
 MOVE_LABELS = {
     'hero.wordmark': 'ARAM TAJ wordmark', 'hero.buttons': 'Hero buttons',
     'cats.title': 'Shop by category · title', 'cats.list': 'Shop by category · list', 'cats.cards': 'Shop by category · cards',
@@ -105,6 +108,7 @@ MOVE_LABELS = {
     'foot.photo': 'Footer photo',
 }
 IMG_LABELS = {f'cat.{c}': ('Objects' if c == 'home' else c.capitalize()) for c in CATS}
+IMG_LABELS.update({f'ig.{k}': f'Instagram photo {k}' for k in range(1, 7)})
 
 VOID = {'img', 'br', 'hr', 'input', 'meta', 'link', 'source'}
 
@@ -350,6 +354,9 @@ def write_na(src, items):
 
 
 def write_shop_na(js, items):
+    # La tienda ya no tiene la lista aparte de New Arrivals (solo el catálogo real): el carrusel vive solo en la home
+    if '  // New Arrivals' not in js or CAT_HEAD not in js:
+        return js
     a = js.index('  // New Arrivals')
     b = js.index('  // Catálogo real de Aram')
     # Fotos del carrusel que ya son parte de una pieza del catálogo: no se duplican en la tienda
@@ -452,6 +459,8 @@ def read_content(src, js):
     f = find(src)
     fields = []
     for key, (section, label) in LABELS.items():
+        if key in HIDDEN:
+            continue
         el = f.found.get(key)
         if not el or 'close' not in el:
             continue
@@ -472,7 +481,7 @@ def read_content(src, js):
         im = f.imgs.get(key)
         if im:
             images.append({'key': key, 'label': label, 'src': im['attrs'].get('src', ''), 'frame': frame_from_style(im['attrs'].get('style'))})
-    moves = [{'key': k, 'label': lbl, 'pos': pos_from_style(f.moves[k]['attrs'].get('style'))} for k, lbl in MOVE_LABELS.items() if k in f.moves]
+    moves = [{'key': k, 'label': lbl, 'pos': pos_from_style(f.moves[k]['attrs'].get('style'))} for k, lbl in MOVE_LABELS.items() if k in f.moves and k not in HIDDEN]
     return {'fields': fields, 'images': images, 'moves': moves, 'na': read_na(src, js), 'catalog': read_catalog(js), 'cats': CATS}
 
 
