@@ -6,8 +6,11 @@ Variables en Vercel:
   STRIPE_CURRENCY          auto (por defecto): cobra en la moneda que la persona ve — inglés en USD, español en MXN
                            (al tipo de cambio del día y con el mismo redondeo a 10 pesos que el sitio).
                            usd-only / mxn-only: fuerza una sola moneda.
-  STRIPE_SHIP_COUNTRIES    países de envío, p. ej. "MX,US" (por defecto).
-  STRIPE_SHIPPING_RATES    opcional: ids shr_… de tarifas de envío creadas en Stripe, separados por coma.
+
+Envío (sigue la Política de Envíos, shipping.html): joyería dentro de México MXN $130 por pieza; gratis con 2 o más
+piezas de joyería que sumen MXN $3,100 o más. Los objetos (categoría home) se cotizan por WhatsApp, así que no se
+pagan en línea. La política solo cubre México, así que el pago en línea solo envía a México.
+Si cambia la política, cambiar también SHIP_* aquí abajo.
 
 Los precios SIEMPRE salen del catálogo (nunca del navegador) y una pieza vendida o sin precio no se puede pagar.
 """
@@ -104,6 +107,27 @@ def read_products(js):
     return out
 
 
+SHIP_MXN_PER_PIECE = 130      # MXN por pieza de joyería
+SHIP_FREE_MIN_PIECES = 2       # envío gratis desde 2 piezas de joyería…
+SHIP_FREE_MIN_MXN = 3100       # …que sumen al menos MXN $3,100
+OBJECT_CATS = {'home'}         # objetos: envío cotizado por WhatsApp
+SHIP_COUNTRIES = ['MX']
+
+
+def mxn_price(usd, rate):
+    """Precio en pesos igual que lo muestra el sitio (fx.js): redondeado a 10 pesos."""
+    return round(float(usd) * rate / 10) * 10
+
+
+def shipping_mxn(prices_usd, rate):
+    """Envío en pesos para una lista de precios (USD) de joyería, según la política."""
+    n = len(prices_usd)
+    total = sum(mxn_price(u, rate) for u in prices_usd)
+    if n >= SHIP_FREE_MIN_PIECES and total >= SHIP_FREE_MIN_MXN:
+        return 0
+    return SHIP_MXN_PER_PIECE * n
+
+
 def pieces(ids, origin=None):
     """Valida la bolsa contra el catálogo. Devuelve (piezas pagables, problemas)."""
     items = {p.get('id'): p for p in read_products(catalog_text(origin))}
@@ -116,6 +140,8 @@ def pieces(ids, origin=None):
             bad.append({'id': pid, 'why': p['saleStatus']})
         elif not p.get('price'):
             bad.append({'id': pid, 'why': 'on_request'})
+        elif p.get('cat') in OBJECT_CATS:
+            bad.append({'id': pid, 'why': 'object'})
         else:
             ok.append(p)
     return ok, bad
@@ -127,18 +153,16 @@ def create_session(ids, origin, lang='en'):
     if bad or not ok:
         return None, bad
     cur = currency(lang)
-    rate = None
-    if cur == 'mxn':
-        from _fx import usd_mxn
-        fx = usd_mxn()
-        if not fx:
-            raise ValueError('No exchange rate available right now')
-        rate = fx['rate']
+    from _fx import usd_mxn   # el tipo de cambio se usa para el precio en pesos y para el envío (que está en pesos)
+    fx = usd_mxn()
+    if not fx:
+        raise ValueError('No exchange rate available right now')
+    rate = fx['rate']
     es = lang == 'es'
     line_items = []
     for p in ok:
         usd = float(p['price'])
-        amount = round(usd * 100) if cur == 'usd' else round(usd * rate / 10) * 10 * 100   # mismo redondeo a 10 pesos que muestra el sitio (fx.js)
+        amount = round(usd * 100) if cur == 'usd' else mxn_price(usd, rate) * 100   # mismo redondeo a 10 pesos que muestra el sitio (fx.js)
         name = (p.get('es') if es else p.get('en')) or p.get('en')
         img = p.get('img') or ''
         pd = {'name': name[:250], 'metadata': {'piece_id': p['id']}}
@@ -146,8 +170,10 @@ def create_session(ids, origin, lang='en'):
             pd['images'] = [origin.rstrip('/') + '/' + urllib.parse.quote(img)]
         pd['description'] = ('Pieza vintage única · 1 de 1' if es else 'One-of-one vintage piece')
         line_items.append({'quantity': 1, 'price_data': {'currency': cur, 'unit_amount': amount, 'product_data': pd}})
-    countries = [c.strip().upper() for c in (os.environ.get('STRIPE_SHIP_COUNTRIES') or 'MX,US').split(',') if c.strip()]
-    rates = [r.strip() for r in (os.environ.get('STRIPE_SHIPPING_RATES') or '').split(',') if r.strip()]
+    ship = shipping_mxn([p['price'] for p in ok], rate)
+    ship_amount = ship * 100 if cur == 'mxn' else round(ship / rate * 100)
+    ship_name = (('Envío gratis · México' if es else 'Free standard shipping · Mexico') if not ship else
+                 (f'Envío estándar · México ({len(ok)} × MXN ${SHIP_MXN_PER_PIECE})' if es else f'Standard shipping · Mexico ({len(ok)} × MXN ${SHIP_MXN_PER_PIECE})'))
     piece_ids = ','.join(p['id'] for p in ok)
     params = {
         'mode': 'payment',
@@ -155,15 +181,15 @@ def create_session(ids, origin, lang='en'):
         'locale': 'es' if es else 'en',
         'success_url': f"{origin.rstrip('/')}/thanks.html?session_id={{CHECKOUT_SESSION_ID}}{'&l=es' if es else ''}",
         'cancel_url': f"{origin.rstrip('/')}/shop.html?bag=open{'&l=es' if es else ''}",
-        'shipping_address_collection': {'allowed_countries': countries},
+        'shipping_address_collection': {'allowed_countries': SHIP_COUNTRIES},
+        'shipping_options': [{'shipping_rate_data': {'type': 'fixed_amount', 'display_name': ship_name[:100],
+                                                     'fixed_amount': {'amount': ship_amount, 'currency': cur}}}],
         'phone_number_collection': {'enabled': True},
         'billing_address_collection': 'auto',
         'expires_at': int(time.time()) + 30 * 60,   # 30 min: una pieza única no se queda apartada en un pago abandonado
         'metadata': {'pieces': piece_ids[:480], 'site': 'aramtaj'},
         'payment_intent_data': {'metadata': {'pieces': piece_ids[:480]}, 'description': ('Aram Taj — ' + piece_ids)[:300]},
     }
-    if rates:
-        params['shipping_options'] = [{'shipping_rate': r} for r in rates[:5]]
     s = call('POST', '/checkout/sessions', params)
     return s, []
 
