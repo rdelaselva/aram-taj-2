@@ -162,7 +162,7 @@
       <button class="bag__clear">${t.clear}</button>`;
   }
 
-  // Envío según la Política de Envíos: joyería en México MXN $130 por pieza; gratis con 2+ piezas que sumen MXN $3,100+.
+  // Envío según la Política de Envíos: joyería en México MXN $150 por pieza; gratis con 2+ piezas que sumen MXN $3,100+.
   // Los objetos (home) se cotizan por WhatsApp. El cobro real lo calcula el servidor con la misma regla (api/_stripe.py).
   function shipLine(t, priced) {
     const rate = window.AramFX && AramFX.rate;
@@ -172,7 +172,7 @@
     let val = '', hint = objs ? t.shipObj : '';
     if (rate) {
       const total = jewels.reduce((a, i) => a + Math.round(Number(i.price) * rate / 10) * 10, 0);
-      const mxn = jewels.length >= 2 && total >= 3100 ? 0 : 130 * jewels.length;
+      const mxn = jewels.length >= 2 && total >= 3100 ? 0 : 150 * jewels.length;
       val = !mxn ? t.shipFree : (es() ? '$' + mxn.toLocaleString('en-US') + ' MXN' : AramFX.usd(Math.round(mxn / rate * 100) / 100));
       if (mxn && !hint) hint = t.shipHint;
     } else hint = t.shipHint;

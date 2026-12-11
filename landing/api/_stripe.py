@@ -7,7 +7,7 @@ Variables en Vercel:
                            (al tipo de cambio del día y con el mismo redondeo a 10 pesos que el sitio).
                            usd-only / mxn-only: fuerza una sola moneda.
 
-Envío (sigue la Política de Envíos, shipping.html): joyería dentro de México MXN $130 por pieza; gratis con 2 o más
+Envío (sigue la Política de Envíos, shipping.html): joyería dentro de México MXN $150 por pieza; gratis con 2 o más
 piezas de joyería que sumen MXN $3,100 o más. Los objetos (categoría home) se cotizan por WhatsApp, así que no se
 pagan en línea. La política solo cubre México, así que el pago en línea solo envía a México.
 Si cambia la política, cambiar también SHIP_* aquí abajo.
@@ -108,7 +108,7 @@ def read_products(js):
     return out
 
 
-SHIP_MXN_PER_PIECE = 130      # MXN por pieza de joyería
+SHIP_MXN_PER_PIECE = 150      # MXN por pieza de joyería
 SHIP_FREE_MIN_PIECES = 2       # envío gratis desde 2 piezas de joyería…
 SHIP_FREE_MIN_MXN = 3100       # …que sumen al menos MXN $3,100
 OBJECT_CATS = {'home'}         # objetos: envío cotizado por WhatsApp
