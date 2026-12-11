@@ -3,7 +3,9 @@
 Variables en Vercel:
   STRIPE_SECRET_KEY        llave secreta (sk_live_… o rk_live_… restringida; sk_test_… para probar). Sin ella el botón sigue en "Pronto".
   STRIPE_WEBHOOK_SECRET    whsec_… del endpoint /api/stripe_webhook (marca las piezas como vendidas al pagarse).
-  STRIPE_CURRENCY          usd (por defecto) o mxn (convierte al tipo de cambio del día, igual que el sitio en español).
+  STRIPE_CURRENCY          auto (por defecto): cobra en la moneda que la persona ve — inglés en USD, español en MXN
+                           (al tipo de cambio del día y con el mismo redondeo a 10 pesos que el sitio).
+                           usd-only / mxn-only: fuerza una sola moneda.
   STRIPE_SHIP_COUNTRIES    países de envío, p. ej. "MX,US" (por defecto).
   STRIPE_SHIPPING_RATES    opcional: ids shr_… de tarifas de envío creadas en Stripe, separados por coma.
 
@@ -36,9 +38,13 @@ def mode():
     return 'test' if '_test_' in k else ('live' if k else 'off')
 
 
-def currency():
-    c = (os.environ.get('STRIPE_CURRENCY') or 'usd').strip().lower()
-    return c if c in ('usd', 'mxn') else 'usd'
+def currency(lang=None):
+    c = (os.environ.get('STRIPE_CURRENCY') or 'auto').strip().lower()
+    if c in ('usd-only', 'mxn-only'):
+        return c[:3]
+    if lang is None:
+        return 'auto'
+    return 'mxn' if lang == 'es' else 'usd'
 
 
 def _flat(obj, prefix=''):
@@ -120,7 +126,7 @@ def create_session(ids, origin, lang='en'):
     ok, bad = pieces(ids, origin)
     if bad or not ok:
         return None, bad
-    cur = currency()
+    cur = currency(lang)
     rate = None
     if cur == 'mxn':
         from _fx import usd_mxn
@@ -132,7 +138,7 @@ def create_session(ids, origin, lang='en'):
     line_items = []
     for p in ok:
         usd = float(p['price'])
-        amount = round(usd * 100) if cur == 'usd' else round(usd * rate) * 100   # pesos enteros, como en el sitio
+        amount = round(usd * 100) if cur == 'usd' else round(usd * rate / 10) * 10 * 100   # mismo redondeo a 10 pesos que muestra el sitio (fx.js)
         name = (p.get('es') if es else p.get('en')) or p.get('en')
         img = p.get('img') or ''
         pd = {'name': name[:250], 'metadata': {'piece_id': p['id']}}
