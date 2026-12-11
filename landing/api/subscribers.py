@@ -10,7 +10,15 @@ class handler(Base):
             return self.deny()
         try:
             data, _ = core.gh_private_read('subscribers.json')
-            return self.send_json(200, core.clean_subs(data))
+            out = core.clean_subs(data)
+            try:   # también las cuentas creadas en la página (nombre, correo, teléfono; nunca la contraseña)
+                cust, _ = core.cust_read()
+                out['accounts'] = [{'name': str(c.get('name', ''))[:80], 'email': str(c.get('email', '')).lower()[:254],
+                                    'phone': str(c.get('phone', ''))[:20], 'date': str(c.get('date', ''))[:20]}
+                                   for c in (cust or {}).get('entries', [])]
+            except Exception:  # noqa: BLE001
+                out['accounts'] = []
+            return self.send_json(200, out)
         except LookupError as e:
             return self.send_json(503, {'error': str(e)})
         except Exception as e:  # noqa: BLE001

@@ -1528,7 +1528,7 @@ function renderAccounts(p) {
 
 // ---------- Subscribers: correos de la tarjeta del 10%, el newsletter y el QR (privado) ----------
 let subs = { entries: [] }, subsErr = '', subsQ = '';
-const SRC = { welcome_popup: '10% card', footer: 'Newsletter', qr: 'QR code', manual: 'Manual' };
+const SRC = { welcome_popup: '10% card', footer: 'Newsletter', qr: 'QR code', manual: 'Manual', account: 'Account' };
 async function loadSubs() {
   subsErr = '';
   try { const r = await fetch('/api/subscribers'); const j = await r.json(); if (!r.ok) { subsErr = j.error || 'List unavailable'; subs = { entries: [] }; } else subs = j; }
@@ -1536,7 +1536,7 @@ async function loadSubs() {
 }
 async function saveSubs(msg) {
   try {
-    const r = await fetch('/api/subscribers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(subs) });
+    const r = await fetch('/api/subscribers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entries: subs.entries }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Could not save');
     status(msg, 'ok');
   } catch (e) { status(e.message, 'err'); }
@@ -1546,15 +1546,20 @@ async function renderSubs(p) {
   await loadSubs();
   const draw = () => {
     const q = subsQ.trim().toLowerCase();
-    const list = subs.entries.filter(e => !q || e.email.includes(q));
+    // correos de la lista + cuentas creadas en la página (las cuentas se ven, pero no se borran desde aquí)
+    const inList = new Set(subs.entries.map(e => e.email));
+    const all = [...subs.entries.map(e => ({ ...e, acct: (subs.accounts || []).find(a => a.email === e.email) })),
+      ...(subs.accounts || []).filter(a => a.email && !inList.has(a.email)).map(a => ({ email: a.email, date: a.date, source: 'account', acct: a, only: true }))]
+      .sort((x, y) => String(y.date).localeCompare(String(x.date)));
+    const list = all.filter(e => !q || e.email.includes(q) || (e.acct && (e.acct.name || '').toLowerCase().includes(q)));
     const month = new Date().toISOString().slice(0, 7);
-    const thisMonth = subs.entries.filter(e => (e.date || '').startsWith(month)).length;
+    const thisMonth = all.filter(e => (e.date || '').startsWith(month)).length;
     const fmt = d => { try { return new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short' }); } catch (e) { return d || ''; } };
-    const n = subs.entries.length;
+    const n = all.length;
     p.innerHTML = `
-      ${subsErr ? `<p class="hint err-hint">${esc(subsErr)}</p>` : `<p class="hint">Private: everyone who left their email on the site (10% card, newsletter, QR), newest first. Only you see this list.</p>`}
+      ${subsErr ? `<p class="hint err-hint">${esc(subsErr)}</p>` : `<p class="hint">Private: everyone who left their email on the site (10% card, newsletter, QR) or created an account, newest first. Only you see this list.</p>`}
       <div class="gl-tools">
-        <div class="search pill-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" id="subq" placeholder="Search email" value="${esc(subsQ)}" autocomplete="off" aria-label="Search email"></div>
+        <div class="search pill-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="text" id="subq" placeholder="Search email or name" value="${esc(subsQ)}" autocomplete="off" aria-label="Search email"></div>
         <button class="ghost" id="subcsv">Export CSV</button>
       </div>
       <div class="gl-wrap"><article class="gl" aria-label="Guest list">
@@ -1566,9 +1571,9 @@ async function renderSubs(p) {
         </header>
         ${list.length ? `<ul class="gl-list">${list.map(e => `
           <li class="gl-row">
-            <span class="gl-mail">${esc(e.email)}</span>
+            <span class="gl-mail">${e.acct && e.acct.name ? `<b>${esc(e.acct.name)}</b> · ` : ''}${esc(e.email)}${e.acct && e.acct.phone ? ` · ${esc(e.acct.phone)}` : ''}</span>
             <span class="gl-meta"><span class="gl-src">${esc(SRC[e.source] || e.source || '—')}</span>${esc(fmt(e.date))}${e.lang ? ' · ' + esc(e.lang.toUpperCase()) : ''}</span>
-            <button class="gl-del" data-email="${esc(e.email)}" aria-label="Remove ${esc(e.email)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
+            ${e.only ? '<span class="gl-del" aria-hidden="true"></span>' : `<button class="gl-del" data-email="${esc(e.email)}" aria-label="Remove ${esc(e.email)}"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`}
           </li>`).join('')}</ul>`
           : `<p class="gl-none">${n ? 'No guest matches your search.' : 'No guests yet.<br>The first names arrive with the launch.'}</p>`}
         <footer class="gl-foot"><p>First to know, always.</p><span>10% card · Newsletter · QR</span></footer>
@@ -1580,7 +1585,7 @@ async function renderSubs(p) {
       subs.entries = subs.entries.filter(x => x.email !== b.dataset.email); saveSubs('Email removed ✓'); draw();
     });
     p.querySelector('#subcsv').onclick = () => {
-      const rows = [['Email', 'Date (UTC)', 'Source', 'Language'], ...subs.entries.map(e => [e.email, e.date, SRC[e.source] || e.source, e.lang])];
+      const rows = [['Email', 'Name', 'Phone', 'Date (UTC)', 'Source', 'Language'], ...all.map(e => [e.email, e.acct ? e.acct.name : '', e.acct ? e.acct.phone : '', e.date, SRC[e.source] || e.source, e.lang || ''])];
       const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), download: `aramtaj-subscribers-${today()}.csv` });
       a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
