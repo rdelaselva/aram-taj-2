@@ -59,4 +59,5 @@ class handler(Base):
             sha = st.mark_sold(ids, obj.get('id', ''))
         except Exception as e:  # noqa: BLE001  — 500 hace que Stripe vuelva a intentar más tarde
             return self.send_json(500, {'error': str(e)})
-        return self.send_json(200, {'ok': True, 'pieces': sorted(ids), 'commit': sha})
+        notified = st.notify_sale(obj, ids) if sha else False   # solo la primera vez (Stripe puede reenviar el evento)
+        return self.send_json(200, {'ok': True, 'pieces': sorted(ids), 'commit': sha, 'notified': notified})

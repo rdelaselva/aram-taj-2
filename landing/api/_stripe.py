@@ -18,6 +18,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -235,3 +236,32 @@ def mark_sold(ids, note=''):
         return None
     return core.gh_commit({'catalog.js': '\n'.join(lines)},
                           f"Sold online (Stripe): {', '.join(changed)}{(' — ' + note) if note else ''}")
+
+
+# ---------- Aviso de venta por WhatsApp (CallMeBot) ----------
+# Opcional. Variables en Vercel:
+#   WHATSAPP_NOTIFY_PHONE   número de Aram con lada de país, solo dígitos (p. ej. 5218112345678)
+#   CALLMEBOT_APIKEY        la clave que CallMeBot le manda a ese número al activarlo
+# Solo manda qué piezas se vendieron y el monto: los datos de la clienta se ven en Stripe, no pasan por terceros.
+def notify_sale(obj, ids):
+    phone = re.sub(r'\D', '', os.environ.get('WHATSAPP_NOTIFY_PHONE') or '')
+    key = (os.environ.get('CALLMEBOT_APIKEY') or '').strip()
+    if not phone or not key:
+        return False
+    try:
+        names = {p.get('id'): p.get('en') or p.get('id') for p in read_products(core.gh_read('catalog.js'))}
+    except Exception:  # noqa: BLE001
+        names = {}
+    cur = (obj.get('currency') or '').upper()
+    total = (obj.get('amount_total') or 0) / 100
+    amount = (f'${total:,.0f} MXN' if cur == 'MXN' else f'US$ {total:,.2f}') if total else ''
+    lines = ['Nueva venta en aramtajvintage.com', ''] + [f'- {names.get(i, i)}' for i in sorted(ids)]
+    if amount:
+        lines += ['', f'Total pagado (con envío): {amount}']
+    lines += ['La pieza ya aparece como SOLD OUT. Datos de envío en Stripe > Payments.']
+    url = 'https://api.callmebot.com/whatsapp.php?' + urllib.parse.urlencode({'phone': phone, 'text': '\n'.join(lines), 'apikey': key})
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'aramtaj-notify'}), timeout=12) as r:
+            return 200 <= r.status < 300
+    except Exception:  # noqa: BLE001  — un aviso fallido nunca debe romper la venta
+        return False
