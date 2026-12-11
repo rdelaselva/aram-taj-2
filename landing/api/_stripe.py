@@ -7,10 +7,10 @@ Variables en Vercel:
                            (al tipo de cambio del día y con el mismo redondeo a 10 pesos que el sitio).
                            usd-only / mxn-only: fuerza una sola moneda.
 
-Envío (sigue la Política de Envíos, shipping.html): joyería dentro de México MXN $150 por pieza; gratis con 2 o más
-piezas de joyería que sumen MXN $3,100 o más. Los objetos (categoría home) se cotizan por WhatsApp, así que no se
-pagan en línea. La política solo cubre México, así que el pago en línea solo envía a México.
-Si cambia la política, cambiar también SHIP_* aquí abajo.
+Envío: se lee de la Política de Envíos (shipping.html, texto en inglés) cada vez que se abre un pago, así que al
+cambiarla en el admin el cobro cambia solo. Busca "MXN $150 per item", "at least two jewel…" y "MXN $3,100 or more";
+si no los encuentra usa SHIP_* de abajo. Los objetos (categoría home) se cotizan por WhatsApp: no se pagan en línea.
+La política solo cubre México, así que el pago en línea solo envía a México.
 
 Los precios SIEMPRE salen del catálogo (nunca del navegador) y una pieza vendida o sin precio no se puede pagar.
 """
@@ -115,18 +115,49 @@ OBJECT_CATS = {'home'}         # objetos: envío cotizado por WhatsApp
 SHIP_COUNTRIES = ['MX']
 
 
+_NUM_WORDS = {'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5, 'six': 6}
+
+
+def parse_ship_rules(page):
+    """Las cifras de envío escritas en la política (texto en inglés). Devuelve (por pieza, mín. piezas, mín. MXN)."""
+    m = re.search(r'<article class="lg-text" lang="en"[^>]*>(.*?)</article>', page or '', re.S)
+    text = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', m.group(1) if m else '')).replace('&amp;', '&')
+    num = lambda s: int(s.replace(',', ''))
+    per = re.search(r'MXN\s*\$\s*([\d,]+)\s*(?:per|for each|each)\s*(?:item|piece|jewel)', text, re.I)
+    free = re.search(r'MXN\s*\$\s*([\d,]+)\s*or more', text, re.I)
+    cnt = re.search(r'at least (\w+) (?:jewel|item|piece)', text, re.I)
+    pieces = SHIP_FREE_MIN_PIECES
+    if cnt:
+        w = cnt.group(1).lower()
+        pieces = int(w) if w.isdigit() else _NUM_WORDS.get(w, SHIP_FREE_MIN_PIECES)
+    return (num(per.group(1)) if per else SHIP_MXN_PER_PIECE, pieces, num(free.group(1)) if free else SHIP_FREE_MIN_MXN)
+
+
+def ship_rules(origin=None):
+    try:
+        return parse_ship_rules(core.gh_read('shipping.html'))
+    except Exception:  # noqa: BLE001
+        try:
+            req = urllib.request.Request(origin.rstrip('/') + '/shipping.html', headers={'User-Agent': 'aramtaj-checkout'})
+            with urllib.request.urlopen(req, timeout=10) as r:
+                return parse_ship_rules(r.read().decode('utf-8'))
+        except Exception:  # noqa: BLE001
+            return SHIP_MXN_PER_PIECE, SHIP_FREE_MIN_PIECES, SHIP_FREE_MIN_MXN
+
+
 def mxn_price(usd, rate):
     """Precio en pesos igual que lo muestra el sitio (fx.js): redondeado a 10 pesos."""
     return round(float(usd) * rate / 10) * 10
 
 
-def shipping_mxn(prices_usd, rate):
+def shipping_mxn(prices_usd, rate, rules=None):
     """Envío en pesos para una lista de precios (USD) de joyería, según la política."""
+    per, min_n, min_mxn = rules or (SHIP_MXN_PER_PIECE, SHIP_FREE_MIN_PIECES, SHIP_FREE_MIN_MXN)
     n = len(prices_usd)
     total = sum(mxn_price(u, rate) for u in prices_usd)
-    if n >= SHIP_FREE_MIN_PIECES and total >= SHIP_FREE_MIN_MXN:
+    if n >= min_n and total >= min_mxn:
         return 0
-    return SHIP_MXN_PER_PIECE * n
+    return per * n
 
 
 def pieces(ids, origin=None):
@@ -171,10 +202,11 @@ def create_session(ids, origin, lang='en'):
             pd['images'] = [origin.rstrip('/') + '/' + urllib.parse.quote(img)]
         pd['description'] = ('Pieza vintage única · 1 de 1' if es else 'One-of-one vintage piece')
         line_items.append({'quantity': 1, 'price_data': {'currency': cur, 'unit_amount': amount, 'product_data': pd}})
-    ship = shipping_mxn([p['price'] for p in ok], rate)
+    rules = ship_rules(origin)
+    ship = shipping_mxn([p['price'] for p in ok], rate, rules)
     ship_amount = ship * 100 if cur == 'mxn' else round(ship / rate * 100)
     ship_name = (('Envío gratis · México' if es else 'Free standard shipping · Mexico') if not ship else
-                 (f'Envío estándar · México ({len(ok)} × MXN ${SHIP_MXN_PER_PIECE})' if es else f'Standard shipping · Mexico ({len(ok)} × MXN ${SHIP_MXN_PER_PIECE})'))
+                 (f'Envío estándar · México ({len(ok)} × MXN ${rules[0]:,})' if es else f'Standard shipping · Mexico ({len(ok)} × MXN ${rules[0]:,})'))
     piece_ids = ','.join(p['id'] for p in ok)
     params = {
         'mode': 'payment',

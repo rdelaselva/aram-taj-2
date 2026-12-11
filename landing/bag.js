@@ -47,13 +47,13 @@
   const es = () => document.documentElement.lang === 'es';
   const T = () => es()
     ? { title: 'Tu <em>bolsa</em>', empty: 'Tu bolsa está vacía', emptySub: 'Cada pieza es única: agrégala antes de que se vaya.', shop: 'Ver la colección', remove: 'Quitar',
-        onReq: 'Precio a consultar', sold: 'AGOTADO · ya no está disponible', subtotal: 'Subtotal', ship: 'Envío · México', shipFree: 'Gratis', shipHint: 'Gratis con 2 piezas o más desde $3,100 MXN', shipObj: 'Los objetos se cotizan por WhatsApp', plusReq: n => ` + ${n} a consultar`, note: 'Precios en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
+        onReq: 'Precio a consultar', sold: 'AGOTADO · ya no está disponible', subtotal: 'Subtotal', ship: 'Envío · México', shipFree: 'Gratis', shipHint: r => `Gratis con ${r.n} piezas o más desde $${r.min.toLocaleString('en-US')} MXN`, shipObj: 'Los objetos se cotizan por WhatsApp', plusReq: n => ` + ${n} a consultar`, note: 'Precios en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
         cta: 'Pedir por WhatsApp', pay: 'Pagar ahora', soon: 'Pronto', payMsg: 'El pago en línea abre muy pronto. Por ahora, pide tus piezas por WhatsApp: Aram confirma disponibilidad y envío.', clear: 'Vaciar bolsa', close: 'Cerrar bolsa',
         noteLive: cur => `Paga seguro con tarjeta en Stripe${cur === 'usd' ? ' (el cobro es en dólares, USD)' : ' (el cobro es en pesos, MXN)'}, o pide tus piezas por WhatsApp.`, going: 'Abriendo el pago…',
         payErr: 'No pudimos abrir el pago. Intenta de nuevo o pide tus piezas por WhatsApp.', payBad: 'Algunas piezas no se pueden pagar en línea (vendidas, apartadas, con precio a consultar u objetos con envío a cotizar). Quítalas de la bolsa o pide por WhatsApp.', pieces: n => `${n} ${n === 1 ? 'pieza' : 'piezas'}`,
         msg: list => `Hola Aram, me interesan estas piezas:\n\n${list}\n\n¿Siguen disponibles? ¿Cuánto sería el envío?` }
     : { title: 'Your <em>bag</em>', empty: 'Your bag is empty', emptySub: 'Every piece is one of one — add it before it’s gone.', shop: 'Shop the collection', remove: 'Remove',
-        onReq: 'Price on request', sold: 'SOLD OUT · no longer available', subtotal: 'Subtotal', ship: 'Shipping · Mexico', shipFree: 'Free', shipHint: 'Free with 2+ pieces from MX$3,100', shipObj: 'Objects: shipping quoted on WhatsApp', plusReq: n => ` + ${n} on request`, note: 'No online checkout yet: we confirm availability and shipping on WhatsApp.',
+        onReq: 'Price on request', sold: 'SOLD OUT · no longer available', subtotal: 'Subtotal', ship: 'Shipping · Mexico', shipFree: 'Free', shipHint: r => `Free with ${r.n}+ pieces from MX$${r.min.toLocaleString('en-US')}`, shipObj: 'Objects: shipping quoted on WhatsApp', plusReq: n => ` + ${n} on request`, note: 'No online checkout yet: we confirm availability and shipping on WhatsApp.',
         cta: 'Request on WhatsApp', pay: 'Pay now', soon: 'Soon', payMsg: 'Online payment opens very soon. For now, request your pieces on WhatsApp: Aram confirms availability and shipping.', clear: 'Clear bag', close: 'Close bag',
         noteLive: cur => `Pay securely by card with Stripe${cur === 'mxn' ? ' (charged in Mexican pesos)' : ' (charged in US dollars)'}, or request your pieces on WhatsApp.`, going: 'Opening checkout…',
         payErr: 'We couldn’t open checkout. Please try again or request your pieces on WhatsApp.', payBad: 'Some pieces can’t be paid online (sold, reserved, price on request, or objects whose shipping is quoted). Remove them from your bag or ask on WhatsApp.', pieces: n => `${n} ${n === 1 ? 'piece' : 'pieces'}`,
@@ -162,8 +162,22 @@
       <button class="bag__clear">${t.clear}</button>`;
   }
 
-  // Envío según la Política de Envíos: joyería en México MXN $150 por pieza; gratis con 2+ piezas que sumen MXN $3,100+.
-  // Los objetos (home) se cotizan por WhatsApp. El cobro real lo calcula el servidor con la misma regla (api/_stripe.py).
+  // Envío: las cifras se leen de la Política de Envíos (shipping.html, texto en inglés), igual que el cobro del servidor
+  // (api/_stripe.py), así que al cambiar la política en el admin la bolsa cambia sola. Objetos (home): por WhatsApp.
+  const ship = { per: 150, n: 2, min: 3100 };
+  fetch('/shipping.html', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(h => {
+    const a = new DOMParser().parseFromString(h, 'text/html').querySelector('article.lg-text[lang="en"]');
+    const tx = a ? a.textContent.replace(/\s+/g, ' ') : '';
+    const num = s => parseInt(s.replace(/,/g, ''), 10);
+    const per = tx.match(/MXN\s*\$\s*([\d,]+)\s*(?:per|for each|each)\s*(?:item|piece|jewel)/i);
+    const free = tx.match(/MXN\s*\$\s*([\d,]+)\s*or more/i);
+    const cnt = tx.match(/at least (\w+) (?:jewel|item|piece)/i);
+    const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 };
+    if (per) ship.per = num(per[1]);
+    if (free) ship.min = num(free[1]);
+    if (cnt) ship.n = /^\d+$/.test(cnt[1]) ? +cnt[1] : (words[cnt[1].toLowerCase()] || ship.n);
+    if (!root.hidden) render();
+  }).catch(() => {});
   function shipLine(t, priced) {
     const rate = window.AramFX && AramFX.rate;
     const jewels = priced.filter(i => i.cat !== 'home'), objs = priced.length - jewels.length;
@@ -172,10 +186,10 @@
     let val = '', hint = objs ? t.shipObj : '';
     if (rate) {
       const total = jewels.reduce((a, i) => a + Math.round(Number(i.price) * rate / 10) * 10, 0);
-      const mxn = jewels.length >= 2 && total >= 3100 ? 0 : 150 * jewels.length;
+      const mxn = jewels.length >= ship.n && total >= ship.min ? 0 : ship.per * jewels.length;
       val = !mxn ? t.shipFree : (es() ? '$' + mxn.toLocaleString('en-US') + ' MXN' : AramFX.usd(Math.round(mxn / rate * 100) / 100));
-      if (mxn && !hint) hint = t.shipHint;
-    } else hint = t.shipHint;
+      if (mxn && !hint) hint = t.shipHint(ship);
+    } else hint = t.shipHint(ship);
     return `<p class="bag__sub bag__ship"><span>${t.ship}</span><b>${val}${hint ? `<small>${hint}</small>` : ''}</b></p>`;
   }
 

@@ -1615,6 +1615,7 @@ async function renderLegal(p) {
   p.innerHTML = `
     <p class="hint">Edit the text right here, in English and in Spanish. Nothing goes live until you press <b>Save &amp; publish</b>; the “Last updated” date changes by itself. If you change one language, change the other too.</p>
     <div class="chips">${Object.keys(legal).map(k => `<button data-doc="${k}" aria-pressed="${k === legalDoc}">${esc(legal[k].label)}${changed(k) ? '<sup>●</sup>' : ''}</button>`).join('')}</div>
+    ${legalDoc === 'shipping' ? `<p class="hint tip">The bag and the card checkout take the shipping cost from the <b>English</b> text: keep the wording <code>MXN $150 per item</code>, <code>at least two jewellery items</code> and <code>MXN $3,100 or more</code> (change only the numbers).</p>` : ''}
     <div class="lg-tools" role="toolbar" aria-label="Text format">
       <button data-cmd="h2" title="Section title">Title</button>
       <button data-cmd="p" title="Normal text">Paragraph</button>
