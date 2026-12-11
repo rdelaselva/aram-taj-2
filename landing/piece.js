@@ -29,12 +29,12 @@ function splitTitle(p, es) {
   let lang = 'en';
 
   const T = {
-    en: { soldBtn: 'Sold', soldPill: 'Sold', add: 'Add to bag', added: 'In your bag', ask: 'Ask on WhatsApp', onReq: 'Price on request',
+    en: { soldBtn: 'SOLD OUT', soldPill: 'SOLD OUT', add: 'Add to bag', added: 'In your bag', ask: 'Ask on WhatsApp', onReq: 'Price on request',
           note: 'One of one. No online checkout yet: we confirm availability and shipping on WhatsApp.',
           designer: 'Designer', decade: 'Decade', origin: 'Origin', materials: 'Materials', condition: 'Condition', measurements: 'Measurements', clasp: 'Clasp', earring: 'Earrings',
           clip: 'Clip-on', pierced: 'Pierced', unsigned: 'Unsigned', more: c => `More <em>${c}</em>`, photo: (i, n) => `Photo ${i} of ${n}`,
           msg: (n, ref, price) => `Hi Aram, I'm interested in this piece:\n\n${n}${price ? ` — ${price}` : ''}\nRef. ${ref}\n${location.origin}/p/${encodeURIComponent(id)}\n\nIs it still available?` },
-    es: { soldBtn: 'Vendido', soldPill: 'Vendido', add: 'Agregar a la bolsa', added: 'En tu bolsa', ask: 'Preguntar por WhatsApp', onReq: 'Precio a consultar',
+    es: { soldBtn: 'AGOTADO', soldPill: 'AGOTADO', add: 'Agregar a la bolsa', added: 'En tu bolsa', ask: 'Preguntar por WhatsApp', onReq: 'Precio a consultar',
           note: 'Pieza única. Precio en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
           designer: 'Firma', decade: 'Década', origin: 'Origen', materials: 'Materiales', condition: 'Estado', measurements: 'Medidas', clasp: 'Cierre', earring: 'Aretes',
           clip: 'De clip', pierced: 'Para oreja perforada', unsigned: 'Sin firma', more: c => `Más <em>${c.toLowerCase()}</em>`, photo: (i, n) => `Foto ${i} de ${n}`,

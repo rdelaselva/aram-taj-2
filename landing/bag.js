@@ -47,13 +47,13 @@
   const es = () => document.documentElement.lang === 'es';
   const T = () => es()
     ? { title: 'Tu <em>bolsa</em>', empty: 'Tu bolsa está vacía', emptySub: 'Cada pieza es única: agrégala antes de que se vaya.', shop: 'Ver la colección', remove: 'Quitar',
-        onReq: 'Precio a consultar', sold: 'Vendida · ya no está disponible', subtotal: 'Subtotal', plusReq: n => ` + ${n} a consultar`, note: 'Precios en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
+        onReq: 'Precio a consultar', sold: 'AGOTADO · ya no está disponible', subtotal: 'Subtotal', plusReq: n => ` + ${n} a consultar`, note: 'Precios en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
         cta: 'Pedir por WhatsApp', pay: 'Pagar ahora', soon: 'Pronto', payMsg: 'El pago en línea abre muy pronto. Por ahora, pide tus piezas por WhatsApp: Aram confirma disponibilidad y envío.', clear: 'Vaciar bolsa', close: 'Cerrar bolsa',
         noteLive: cur => `Paga seguro con tarjeta en Stripe${cur === 'usd' ? ' (el cobro es en dólares, USD)' : ''}, o pide tus piezas por WhatsApp.`, going: 'Abriendo el pago…',
         payErr: 'No pudimos abrir el pago. Intenta de nuevo o pide tus piezas por WhatsApp.', payBad: 'Algunas piezas ya no se pueden pagar en línea (vendidas, apartadas o con precio a consultar). Quítalas de la bolsa o pide por WhatsApp.', pieces: n => `${n} ${n === 1 ? 'pieza' : 'piezas'}`,
         msg: list => `Hola Aram, me interesan estas piezas:\n\n${list}\n\n¿Siguen disponibles? ¿Cuánto sería el envío?` }
     : { title: 'Your <em>bag</em>', empty: 'Your bag is empty', emptySub: 'Every piece is one of one — add it before it’s gone.', shop: 'Shop the collection', remove: 'Remove',
-        onReq: 'Price on request', sold: 'Sold · no longer available', subtotal: 'Subtotal', plusReq: n => ` + ${n} on request`, note: 'No online checkout yet: we confirm availability and shipping on WhatsApp.',
+        onReq: 'Price on request', sold: 'SOLD OUT · no longer available', subtotal: 'Subtotal', plusReq: n => ` + ${n} on request`, note: 'No online checkout yet: we confirm availability and shipping on WhatsApp.',
         cta: 'Request on WhatsApp', pay: 'Pay now', soon: 'Soon', payMsg: 'Online payment opens very soon. For now, request your pieces on WhatsApp: Aram confirms availability and shipping.', clear: 'Clear bag', close: 'Close bag',
         noteLive: cur => `Pay securely by card with Stripe${cur === 'mxn' ? ' (charged in Mexican pesos)' : ''}, or request your pieces on WhatsApp.`, going: 'Opening checkout…',
         payErr: 'We couldn’t open checkout. Please try again or request your pieces on WhatsApp.', payBad: 'Some pieces can no longer be paid online (sold, reserved or price on request). Remove them from your bag or ask on WhatsApp.', pieces: n => `${n} ${n === 1 ? 'piece' : 'pieces'}`,

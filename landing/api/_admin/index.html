@@ -908,7 +908,7 @@ function renderCatalog(p) {
       const meta = [it.designer ? esc(it.designer) : '<span class="need">No designer yet</span>', it.decade ? esc(it.decade) : '', q ? CAT_ES[it.cat] : '', pics + (pics === 1 ? ' photo' : ' photos')].filter(Boolean).join('<i>·</i>');
       return `
       <div class="item pc${sold ? ' is-sold' : ''}" data-idx="${idx}">
-        <button class="pc-ph" data-act="edit" aria-label="Open details of ${esc(it.en)}"><img src="${esc(srcOf(it.img))}" alt="" loading="lazy"${frStyle(it.frames && it.frames[it.img])}>${sold ? '<span class="pc-tag">Sold</span>' : ''}</button>
+        <button class="pc-ph" data-act="edit" aria-label="Open details of ${esc(it.en)}"><img src="${esc(srcOf(it.img))}" alt="" loading="lazy"${frStyle(it.frames && it.frames[it.img])}>${sold ? '<span class="pc-tag">Sold out</span>' : ''}</button>
         <div class="pc-main">
           <button class="pc-name" data-act="edit">${esc(it.en)}</button>
           <p class="pc-meta">${meta}</p>

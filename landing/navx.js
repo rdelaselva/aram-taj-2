@@ -93,7 +93,7 @@
       : (es() ? 'No encontramos piezas con esa búsqueda' : 'No pieces match your search');
     list.innerHTML = found.slice(0, 24).map(p => {
       const name = (es() ? p.es : p.en) || p.en;
-      return `<li><a href="piece.html?id=${encodeURIComponent(p.id)}"><img ${thumb(p.img)} alt="" loading="lazy" decoding="async"><span class="srch__txt"><b>${name}</b>${p.designer ? `<small>${p.designer}</small>` : ''}</span><span class="srch__price">${p.saleStatus === 'sold' ? (es() ? 'Vendido' : 'Sold') : price(p.price)}</span></a></li>`;
+      return `<li><a href="piece.html?id=${encodeURIComponent(p.id)}"><img ${thumb(p.img)} alt="" loading="lazy" decoding="async"><span class="srch__txt"><b>${name}</b>${p.designer ? `<small>${p.designer}</small>` : ''}</span><span class="srch__price">${p.saleStatus === 'sold' ? (es() ? 'AGOTADO' : 'SOLD OUT') : price(p.price)}</span></a></li>`;
     }).join('');
   }
   let lastFocus = null;
