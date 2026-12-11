@@ -228,9 +228,11 @@ def create_session(ids, origin, lang='en'):
     try:
         params['customer'] = call('POST', '/customers', {'preferred_locales': ['es-419' if es else 'en'],
                                                          'metadata': {'site': 'aramtaj', 'lang': 'es' if es else 'en'}})['id']
-    except Exception:  # noqa: BLE001  — si falla, Checkout crea el cliente (recibo en el idioma por defecto)
+    except Exception as e:  # noqa: BLE001  — si falla, Checkout crea el cliente (recibo en el idioma por defecto)
         params['customer_creation'] = 'always'
+        print('stripe customer locale failed:', e)
     s = call('POST', '/checkout/sessions', params)
+    s['_locale_ok'] = 'customer' in params
     return s, []
 
 
