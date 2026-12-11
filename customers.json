@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "name": "Jair Maldonado",
+   "phone": "5543708757",
+   "email": "jairmaldonador8@gmail.com",
+   "salt": "4f063aeabbc498b4200f3b1766207031",
+   "hash": "1ee40adafdb0362cd000a29db2c0db00e6147aa993605639bd3761e401a11f77",
+   "date": "2026-12-11 23:56"
+  },
+  {
    "name": "Renata De la Selva",
    "phone": "7776304392",
    "email": "rendlszam14@gmail.com",
