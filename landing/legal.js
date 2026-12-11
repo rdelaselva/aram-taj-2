@@ -1,5 +1,5 @@
 /* Páginas de políticas: idioma EN/ES de la interfaz (comparte la elección con el resto del sitio).
-   El texto legal está solo en inglés por ahora. */
+   El texto legal tiene versión EN y ES: se muestra el <article lang> del idioma elegido. */
 function applyLang(l) {
   document.documentElement.lang = l;
   document.querySelectorAll('[data-es]').forEach(el => {
@@ -14,6 +14,7 @@ function applyLang(l) {
       el.setAttribute(name, l === 'es' ? es : el.dataset[key]);
     });
   });
+  document.querySelectorAll('article.lg-text[lang]').forEach(a => { a.hidden = a.lang !== l; });
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
   try { localStorage.setItem('lang', l); } catch (e) {}
 }
