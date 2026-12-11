@@ -220,7 +220,7 @@ button.dark{background:#e9dcc8;color:#2b0f17;border-radius:99px;padding:10px 18p
 .app.solo .scroll{padding-left:max(24px,calc((100% - 980px) / 2));padding-right:max(24px,calc((100% - 980px) / 2))}
 .app.solo .mainnav{margin-left:max(20px,calc((100% - 980px) / 2))}
 @media (max-width:700px){
-  .mainnav{margin:10px 12px 0;width:auto;display:grid;grid-template-columns:1.3fr 1fr 1fr}
+  .mainnav{margin:10px 12px 0;width:auto;display:grid;grid-template-columns:1.3fr 1fr 1.2fr .9fr}
   .mainnav button{padding:9px 6px;font-size:10px;letter-spacing:.08em}
   .app.solo .scroll{padding-left:16px;padding-right:16px}
   .app.solo .mainnav{margin-left:12px}
@@ -624,6 +624,27 @@ textarea:focus,input:focus,select:focus,textarea.changed,input.changed,select.ch
 .search input{padding-left:30px!important}.search svg{left:2px;stroke:#a3823f}
 .price b{left:0!important;top:50%!important;transform:translateY(-50%);color:#a3823f}
 .price input{padding-left:40px!important}
+
+/* ---------- Legal: editor de documentos ---------- */
+.lg-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 10px;padding:8px 0;background:var(--bg,#fff)}
+.lg-tools button{padding:7px 12px;border:1px solid var(--line);border-radius:99px;background:#fff;font-size:12px;color:var(--ink)}
+.lg-tools button:hover{border-color:#a3823f;color:#2b0f17}
+.lg-tools i{flex:1}
+.lg-tools a{font-size:12px;color:#8a6c30;text-decoration:underline;text-underline-offset:3px}
+.lg-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.lg-col>span{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:#a3823f;margin-bottom:6px}
+.lg-ed{min-height:320px;padding:18px 20px;border:1px solid var(--line);background:#fff;font-size:14px;line-height:1.65;color:var(--ink);outline:none}
+.lg-ed:focus{border-color:#a3823f;box-shadow:0 0 0 3px rgba(163,130,63,.12)}
+.lg-ed h2,.lg-ed h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:1.3em 0 .4em;color:#2b0f17}
+.lg-ed h3{font-size:17px}
+.lg-ed p{margin:0 0 .9em}
+.lg-ed ul,.lg-ed ol{margin:0 0 .9em;padding-left:1.3em}
+.lg-ed a{color:#8a6c30;text-decoration:underline}
+.lg-ed>:first-child{margin-top:0}
+.lg-save{display:flex;gap:10px;align-items:center;margin-top:16px}
+.lg-save .add.primary{width:auto;margin:0;padding:14px 26px}
+.lg-save small{color:var(--mute);font-size:12px}
+@media (max-width:860px){.lg-cols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -638,6 +659,7 @@ textarea:focus,input:focus,select:focus,textarea.changed,input.changed,select.ch
       <button data-m="site" aria-pressed="true">Edit website</button>
       <button data-m="Accounts" aria-pressed="false">Sales</button>
       <button data-m="Subscribers" aria-pressed="false">Subscribers</button>
+      <button data-m="Legal" aria-pressed="false">Legal</button>
     </nav>
     <nav class="tabs" id="tabs" role="tablist"></nav>
     <div class="scroll" id="panel"></div>
@@ -746,7 +768,7 @@ async function load() {
   $('#tabs').innerHTML = tabs.map(t => `<button role="tab" aria-selected="false" data-t="${esc(t)}">${esc(t)}</button>`).join('');
   $('#tabs').querySelectorAll('button').forEach(b => b.onclick = () => show(b.dataset.t));
   await loadLedger();
-  show(tab && (tabs.includes(tab) || tab === 'Accounts' || tab === 'Subscribers') ? tab : tabs[0]);
+  show(tab && (tabs.includes(tab) || tab === 'Accounts' || tab === 'Subscribers' || tab === 'Legal') ? tab : tabs[0]);
   markDirty();
   if (typeof armPreview === 'function') { armPreview(); fitPreview(); }
 }
@@ -791,7 +813,7 @@ function wireItem(el, it) {
 
 let lastSiteTab = null;
 // Título grande de cada sección (en el panel) y la píldora que se desliza en el menú principal
-const TITLES = { 'Accounts': 'Sales', 'Banner "Some pieces…"': 'The banner', 'Collection · photos': 'Collection photos', 'Why Aram Taj': 'Why Aram Taj' };
+const TITLES = { 'Accounts': 'Sales', 'Legal': 'Legal documents', 'Banner "Some pieces…"': 'The banner', 'Collection · photos': 'Collection photos', 'Why Aram Taj': 'Why Aram Taj' };
 function placeNav() {
   const nav = $('#mainnav'), b = nav && nav.querySelector('[aria-pressed="true"]');
   if (!b) return;
@@ -801,7 +823,7 @@ function placeNav() {
 addEventListener('resize', placeNav);
 function show(t) {
   tab = t;
-  const solo = t === 'Accounts' || t === 'Subscribers';
+  const solo = t === 'Accounts' || t === 'Subscribers' || t === 'Legal';
   if (!solo) lastSiteTab = t;
   document.querySelector('.app').classList.toggle('solo', solo);
   document.querySelectorAll('#mainnav button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.m === (solo ? t : 'site'))));
@@ -811,6 +833,7 @@ function show(t) {
   placeNav();
   if (t === 'Accounts') return renderAccounts(p);
   if (t === 'Subscribers') return renderSubs(p);
+  if (t === 'Legal') return renderLegal(p);
   if (t === 'Pieces by category') return renderCatalog(p);
   if (t === 'Collection · photos') return renderNA(p);
   if (t === 'Category photos') return renderImgs(p);
@@ -1256,7 +1279,7 @@ document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
   $('#frame').classList.toggle('mobile', b.dataset.v === 'mobile');
   fitPreview();
 });
-addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+addEventListener('beforeunload', e => { if (dirty || legalDirty()) { e.preventDefault(); e.returnValue = ''; } });
 addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (!$('#save').disabled) $('#save').click(); } });
 
 // Lleva la vista previa a la sección que se edita
@@ -1564,6 +1587,95 @@ async function renderSubs(p) {
     };
   };
   draw();
+}
+
+// ---------- Legal: Términos, Privacidad, Devoluciones y Envíos (EN y ES) ----------
+// Se edita sobre el texto con formato. Al guardar se publica y la fecha "Last updated" se pone sola.
+let legal = null, legalDoc = 'terms', legalErr = '';
+const legalSaved = {};   // última versión guardada de cada documento, para saber qué cambió
+function legalDirty() { return !!legal && Object.keys(legal).some(k => legal[k].en !== legalSaved[k].en || legal[k].es !== legalSaved[k].es); }
+async function renderLegal(p) {
+  if (!legal) {
+    p.innerHTML = '<p class="hint">Loading…</p>';
+    try {
+      const r = await fetch('/api/content?legal=1', { cache: 'no-store' });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Could not load the documents');
+      legal = j.docs;
+      Object.keys(legal).forEach(k => legalSaved[k] = { en: legal[k].en, es: legal[k].es });
+    } catch (e) { p.innerHTML = `<p class="hint err-hint">${esc(e.message)}</p>`; return; }
+  }
+  const d = legal[legalDoc];
+  const changed = k => legal[k].en !== legalSaved[k].en || legal[k].es !== legalSaved[k].es;
+  p.innerHTML = `
+    <p class="hint">Edit the text right here, in English and in Spanish. Nothing goes live until you press <b>Save &amp; publish</b>; the “Last updated” date changes by itself. If you change one language, change the other too.</p>
+    <div class="chips">${Object.keys(legal).map(k => `<button data-doc="${k}" aria-pressed="${k === legalDoc}">${esc(legal[k].label)}${changed(k) ? '<sup>●</sup>' : ''}</button>`).join('')}</div>
+    <div class="lg-tools" role="toolbar" aria-label="Text format">
+      <button data-cmd="h2" title="Section title">Title</button>
+      <button data-cmd="p" title="Normal text">Paragraph</button>
+      <button data-cmd="ul" title="Bulleted list">• List</button>
+      <button data-cmd="bold" title="Bold"><b>B</b></button>
+      <button data-cmd="italic" title="Italics"><i>I</i></button>
+      <button data-cmd="link" title="Add a link to the selected text">Link</button>
+      <button data-cmd="unlink" title="Remove the link">Remove link</button>
+      <i></i><a href="/${legalDoc}.html" target="_blank" rel="noopener">View page ↗</a>
+    </div>
+    <div class="lg-cols">
+      <div class="lg-col"><span>English</span><div class="lg-ed" contenteditable="true" data-l="en" lang="en" spellcheck="true"></div></div>
+      <div class="lg-col"><span>Español</span><div class="lg-ed" contenteditable="true" data-l="es" lang="es" spellcheck="true"></div></div>
+    </div>
+    <div class="lg-save"><button class="add primary" id="lgsave">Save &amp; publish</button><small>${esc(d.updated || '')}</small></div>`;
+  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+  let lastEd = null;
+  p.querySelectorAll('.lg-ed').forEach(ed => {
+    ed.innerHTML = d[ed.dataset.l];
+    ed.addEventListener('focus', () => lastEd = ed);
+    ed.addEventListener('input', () => {
+      d[ed.dataset.l] = ed.innerHTML;
+      const chip = p.querySelector(`[data-doc="${legalDoc}"]`);
+      if (chip && !chip.querySelector('sup') && changed(legalDoc)) chip.insertAdjacentHTML('beforeend', '<sup>●</sup>');
+    });
+    ed.addEventListener('paste', e => {   // pegar sin el formato de Word/Docs: solo el texto
+      e.preventDefault();
+      const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+      document.execCommand('insertText', false, t);
+    });
+  });
+  p.querySelectorAll('[data-doc]').forEach(b => b.onclick = () => { legalDoc = b.dataset.doc; renderLegal(p); });
+  p.querySelectorAll('[data-cmd]').forEach(b => {
+    b.onmousedown = e => e.preventDefault();   // no quitar el foco ni la selección del texto
+    b.onclick = () => {
+      const ed = lastEd || p.querySelector('.lg-ed'); ed.focus();
+      const c = b.dataset.cmd;
+      if (c === 'h2' || c === 'p') document.execCommand('formatBlock', false, c === 'h2' ? 'H2' : 'P');
+      else if (c === 'ul') document.execCommand('insertUnorderedList');
+      else if (c === 'link') {
+        if (!String(getSelection())) return status('Select the words for the link first', 'err');
+        let u = prompt('Link to (web address or email):', 'https://');
+        if (!u) return;
+        u = u.trim();
+        if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(u)) u = 'mailto:' + u;
+        document.execCommand('createLink', false, u);
+      } else document.execCommand(c);
+      ed.dispatchEvent(new Event('input'));
+    };
+  });
+  p.querySelector('#lgsave').onclick = async () => {
+    const docs = {};
+    Object.keys(legal).forEach(k => { if (changed(k)) docs[k] = { en: legal[k].en, es: legal[k].es }; });
+    if (!Object.keys(docs).length) return status('No changes to save', '');
+    const btn = p.querySelector('#lgsave'); btn.disabled = true;
+    status('Publishing…');
+    try {
+      const r = await fetch('/api/content?legal=1', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ docs }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Could not save');
+      Object.entries(j.docs || {}).forEach(([k, v]) => { legal[k] = { ...legal[k], ...v }; legalSaved[k] = { en: v.en, es: v.es }; });
+      Object.keys(docs).forEach(k => { if (!j.docs || !j.docs[k]) legalSaved[k] = { ...docs[k] }; });
+      status(j.online ? 'Saved ✓ — it will be on the site in about a minute' : 'Saved ✓', 'ok');
+      renderLegal(p);
+    } catch (e) { status(e.message, 'err'); btn.disabled = false; }
+  };
 }
 
 load();

@@ -103,6 +103,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if not self.authed():
                 return self.send_json(401, {'error': 'Access code required'})
             return self.send_json(200, {'items': local_history(), 'online': False})
+        if path == '/api/content' and 'legal=1' in self.path:
+            if not self.authed():
+                return self.send_json(401, {'error': 'Access code required'})
+            docs = {k: dict(core.read_legal(read(os.path.join(ROOT, k + '.html'))), label=v) for k, v in core.LEGAL_DOCS.items()}
+            return self.send_json(200, {'docs': docs})
         if path == '/api/content':
             if not self.authed():
                 return self.send_json(401, {'error': 'Access code required'})
@@ -149,6 +154,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not self.authed():
             return self.send_json(401, {'error': 'Access code required'})
         try:
+            if path == '/api/content' and 'legal=1' in self.path:
+                out = {}
+                for k, doc in (body.get('docs') or {}).items():
+                    if k in core.LEGAL_DOCS and isinstance(doc, dict):
+                        f = os.path.join(ROOT, k + '.html')
+                        new = core.write_legal(read(f), {l: doc[l] for l in ('en', 'es') if isinstance(doc.get(l), str)})
+                        open(f, 'w', encoding='utf-8').write(new)
+                        out[k] = core.read_legal(new)
+                return self.send_json(200, {'ok': True, 'docs': out})
             if path == '/api/content':
                 src, js = core.apply_content(read(INDEX), read(SHOPJS), body)
                 where = backup(body.get('_note'))

@@ -976,3 +976,122 @@ def user_cookie(tok, clear=False, secure=True):
     if clear:
         return f'at_user=; HttpOnly;{sec} SameSite=Lax; Path=/; Max-Age=0'
     return f'at_user={tok}; HttpOnly;{sec} SameSite=Lax; Path=/; Max-Age={USER_DAYS * 86400}'
+
+
+# ---------- Documentos legales (Términos, Privacidad, Devoluciones, Envíos) ----------
+# Cada página tiene <article class="lg-text" lang="en"> y <article class="lg-text" lang="es" hidden>.
+# El admin edita el HTML de ambos; aquí se limpia (solo títulos, párrafos, listas, negritas, itálicas y links)
+# y la fecha "Last updated / Última actualización" se pone sola al guardar.
+LEGAL_DOCS = {'terms': 'Terms & Conditions', 'privacy': 'Privacy Policy', 'returns': 'Returns & Refunds', 'shipping': 'Shipping & Delivery'}
+_LEGAL_TAGS = {'p', 'h2', 'h3', 'ul', 'ol', 'li', 'a', 'em', 'strong', 'b', 'i', 'br'}
+_LEGAL_BLOCK = {'p', 'h2', 'h3', 'ul', 'ol', 'li'}
+_LEGAL_MAP = {'div': 'p', 'h1': 'h2', 'h4': 'h3', 'h5': 'h3', 'h6': 'h3'}
+_MONTHS_ES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
+_MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+
+class _LegalClean(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.out, self.stack, self.skip = [], [], 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style', 'iframe', 'object', 'svg'):
+            self.skip += 1
+            return
+        tag = _LEGAL_MAP.get(tag, tag)
+        if self.skip or tag not in _LEGAL_TAGS:
+            return
+        if tag == 'br':
+            self.out.append('<br>')
+            return
+        a = dict(attrs)
+        extra = ''
+        if tag == 'a':
+            href = (a.get('href') or '').strip()
+            if not re.match(r'^(https?://|mailto:|tel:|#|[\w./-]+\.html(#[\w-]*)?$)', href, re.I):
+                href = ''
+            if not href:
+                self.stack.append(None)
+                return
+            extra = (' class="link"' if 'link' in (a.get('class') or '').split() else '') + f' href="{html.escape(href, quote=True)}"'
+        elif tag == 'p' and 'lg-read' in (a.get('class') or '').split():
+            extra = ' class="lg-read"'
+        if tag in _LEGAL_BLOCK:
+            self.out.append('\n')
+        self.out.append(f'<{tag}{extra}>')
+        self.stack.append(tag)
+
+    def handle_endtag(self, tag):
+        if tag in ('script', 'style', 'iframe', 'object', 'svg'):
+            self.skip = max(0, self.skip - 1)
+            return
+        tag = _LEGAL_MAP.get(tag, tag)
+        if self.skip or tag not in _LEGAL_TAGS or tag == 'br':
+            return
+        while self.stack:   # cierra hasta la etiqueta abierta correspondiente
+            t = self.stack.pop()
+            if t:
+                self.out.append(f'</{t}>')
+            if t == tag or (t is None and tag == 'a'):
+                break
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.out.append(html.escape(data, quote=False))
+
+    def result(self):
+        while self.stack:
+            t = self.stack.pop()
+            if t:
+                self.out.append(f'</{t}>')
+        s = ''.join(self.out)
+        s = re.sub(r'<(p|h2|h3|li)>(\s|<br>|&nbsp;|\xa0)*</\1>', '', s)          # bloques vacíos
+        s = re.sub(r'(<br>\s*)+(</(p|h2|h3|li)>)', r'\2', s)                       # <br> sobrante al final
+        lines = [l.strip() for l in s.split('\n') if l.strip()]
+        return ''.join('\n      ' + l for l in lines) + '\n    '
+
+
+def clean_legal(h):
+    c = _LegalClean()
+    c.feed(str(h or ''))
+    c.close()
+    return c.result()
+
+
+def _legal_span(src, lang):
+    m = re.search(r'<article class="lg-text" lang="%s"[^>]*>' % lang, src)
+    if not m:
+        raise ValueError(f'Legal page has no {lang.upper()} text block')
+    end = src.index('</article>', m.end())
+    return m.end(), end
+
+
+def read_legal(src):
+    out = {}
+    for lang in ('en', 'es'):
+        a, b = _legal_span(src, lang)
+        out[lang] = src[a:b].strip()
+    m = re.search(r'<p class="lg-updated"[^>]*>(.*?)</p>', src, re.S)
+    out['updated'] = html.unescape(re.sub(r'<[^>]+>', '', m.group(1))).strip() if m else ''
+    return out
+
+
+def write_legal(src, doc, today=None):
+    """Pone el texto EN/ES limpio. Si algo cambió, la fecha de actualización pasa a hoy."""
+    new = src
+    for lang in ('en', 'es'):
+        if lang not in doc:
+            continue
+        body = clean_legal(doc[lang])
+        if len(re.sub(r'<[^>]+>|\s', '', body)) < 20:
+            raise ValueError(f'The {lang.upper()} text is empty — write something before saving')
+        a, b = _legal_span(new, lang)
+        new = new[:a] + body + new[b:]
+    if new != src:
+        t = today or time.gmtime(time.time() - 6 * 3600)   # hora de México
+        en = f'Last updated: {t.tm_mday} {_MONTHS_EN[t.tm_mon - 1]} {t.tm_year}'
+        es = f'Última actualización: {t.tm_mday} de {_MONTHS_ES[t.tm_mon - 1]} de {t.tm_year}'
+        new = re.sub(r'<p class="lg-updated"[^>]*>.*?</p>',
+                     f'<p class="lg-updated" data-es="{html.escape(es, quote=True)}">{html.escape(en)}</p>', new, count=1, flags=re.S)
+    return new
