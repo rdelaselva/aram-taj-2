@@ -29,12 +29,12 @@ function splitTitle(p, es) {
   let lang = 'en';
 
   const T = {
-    en: { soldBtn: 'SOLD OUT', soldPill: 'SOLD OUT', add: 'Add to bag', added: 'In your bag', ask: 'Ask on WhatsApp', onReq: 'Price on request',
+    en: { soldBtn: 'SOLD OUT', soldPill: 'SOLD OUT', resBtn: 'RESERVED', resPill: 'RESERVED', add: 'Add to bag', added: 'In your bag', ask: 'Ask on WhatsApp', onReq: 'Price on request',
           note: 'One of one. No online checkout yet: we confirm availability and shipping on WhatsApp.',
           designer: 'Designer', decade: 'Decade', origin: 'Origin', materials: 'Materials', condition: 'Condition', measurements: 'Measurements', clasp: 'Clasp', earring: 'Earrings',
           clip: 'Clip-on', pierced: 'Pierced', unsigned: 'Unsigned', more: c => `More <em>${c}</em>`, photo: (i, n) => `Photo ${i} of ${n}`,
           msg: (n, ref, price) => `Hi Aram, I'm interested in this piece:\n\n${n}${price ? ` — ${price}` : ''}\nRef. ${ref}\n${location.origin}/p/${encodeURIComponent(id)}\n\nIs it still available?` },
-    es: { soldBtn: 'AGOTADO', soldPill: 'AGOTADO', add: 'Agregar a la bolsa', added: 'En tu bolsa', ask: 'Preguntar por WhatsApp', onReq: 'Precio a consultar',
+    es: { soldBtn: 'AGOTADO', soldPill: 'AGOTADO', resBtn: 'APARTADA', resPill: 'APARTADA', add: 'Agregar a la bolsa', added: 'En tu bolsa', ask: 'Preguntar por WhatsApp', onReq: 'Precio a consultar',
           note: 'Pieza única. Precio en pesos al tipo de cambio del día. Por ahora no hay pago en línea: confirmamos disponibilidad y envío por WhatsApp.',
           designer: 'Firma', decade: 'Década', origin: 'Origen', materials: 'Materiales', condition: 'Estado', measurements: 'Medidas', clasp: 'Cierre', earring: 'Aretes',
           clip: 'De clip', pierced: 'Para oreja perforada', unsigned: 'Sin firma', more: c => `Más <em>${c.toLowerCase()}</em>`, photo: (i, n) => `Foto ${i} de ${n}`,
@@ -58,7 +58,7 @@ function splitTitle(p, es) {
   function renderGallery() {
     const t = T[lang], name = lang === 'es' ? p.es : p.en;
     $('pc-gallery').innerHTML = `<div class="pc-slides" tabindex="0" aria-label="${esc(name)}">${imgs.map((src, i) => `
-      <figure class="pc-slide${p.cat === 'home' ? ' pc-slide--obj' : ''}">${p.saleStatus === 'sold' ? `<span class="sold-pill sold-pill--lg">${t.soldPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
+      <figure class="pc-slide${p.cat === 'home' ? ' pc-slide--obj' : ''}">${p.saleStatus === 'sold' || p.saleStatus === 'reserved' ? `<span class="sold-pill sold-pill--lg">${p.saleStatus === 'sold' ? t.soldPill : t.resPill}</span>` : ''}<img src="${src}"${focusOf(src)} alt="${esc(name)}${imgs.length > 1 ? ' — ' + t.photo(i + 1, imgs.length) : ''}" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></figure>`).join('')}</div>
       ${imgs.length > 1 ? `<div class="pc-dots">${imgs.map((_, i) => `<button type="button" aria-label="${t.photo(i + 1, imgs.length)}" data-i="${i}" ${i ? '' : 'aria-current="true"'}></button>`).join('')}</div>` : ''}`;
     const slides = $('pc-gallery').querySelector('.pc-slides');
     // Objetos: las fotos verticales (2:3) se ven completas dentro del marco
@@ -171,8 +171,8 @@ function splitTitle(p, es) {
     $('pc-name').classList.toggle('is-long', shown.length > 38);   // nombres largos: un poco más chicos para que no pesen
     $('pc-price').textContent = p.price ? money(p.price) : t.onReq;
     const inBag = bag && bag.has(keyOf(p));
-    const sold = p.saleStatus === 'sold';
-    $('pc-add').innerHTML = sold ? t.soldBtn : `${inBag ? t.added : t.add} <i>${inBag ? '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>' : '+'}</i>`;
+    const sold = p.saleStatus === 'sold' || p.saleStatus === 'reserved';   // apartada: pago OXXO/transferencia pendiente
+    $('pc-add').innerHTML = sold ? (p.saleStatus === 'sold' ? t.soldBtn : t.resBtn) : `${inBag ? t.added : t.add} <i>${inBag ? '<svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.2 8.6l3.1 3.1 6.5-7.2"/></svg>' : '+'}</i>`;
     $('pc-add').classList.toggle('done', !!inBag && !sold);
     $('pc-add').disabled = sold;
     $('pc-add').classList.toggle('is-sold', sold);

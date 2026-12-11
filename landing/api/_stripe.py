@@ -220,6 +220,7 @@ def create_session(ids, origin, lang='en'):
         'phone_number_collection': {'enabled': True},
         'billing_address_collection': 'auto',
         'expires_at': int(time.time()) + 30 * 60,   # 30 min: una pieza única no se queda apartada en un pago abandonado
+        'customer_creation': 'always',   # las transferencias bancarias (SPEI) necesitan un cliente en Stripe
         'metadata': {'pieces': piece_ids[:480], 'site': 'aramtaj'},
         'payment_intent_data': {'metadata': {'pieces': piece_ids[:480]}, 'description': ('Aram Taj — ' + piece_ids)[:300]},
     }
@@ -251,6 +252,12 @@ def verify(payload, header, tolerance=300):
 def mark_sold(ids, note=''):
     """Marca las piezas como vendidas en el catálogo (un commit; Vercel vuelve a publicar solo).
     Solo cambia la línea de cada pieza vendida: el resto del archivo queda idéntico."""
+    return mark_status(ids, 'sold', note)
+
+
+def mark_status(ids, status, note='', only_from=None):
+    """Cambia saleStatus (sold / reserved / available). only_from: solo si la pieza está en ese estado
+    (p. ej. liberar solo las que estaban apartadas por un pago OXXO que no llegó)."""
     js = core.gh_read('catalog.js')
     lines = js.split('\n')
     changed = []
@@ -260,14 +267,15 @@ def mark_sold(ids, note=''):
             continue
         comma = s.endswith(',')
         rec = json.loads(s.rstrip(','))
-        if rec.get('id') in ids and rec.get('saleStatus') != 'sold':
-            rec['saleStatus'] = 'sold'
+        cur = rec.get('saleStatus') or 'available'
+        if rec.get('id') in ids and cur != status and (only_from is None or cur == only_from) and not (status == 'reserved' and cur == 'sold'):
+            rec['saleStatus'] = status
             lines[n] = line[:len(line) - len(line.lstrip())] + json.dumps(rec, ensure_ascii=False) + (',' if comma else '')
             changed.append(rec['id'])
     if not changed:
         return None
-    return core.gh_commit({'catalog.js': '\n'.join(lines)},
-                          f"Sold online (Stripe): {', '.join(changed)}{(' — ' + note) if note else ''}")
+    label = {'sold': 'Sold online (Stripe)', 'reserved': 'Reserved: payment pending (Stripe)', 'available': 'Released: pending payment expired (Stripe)'}[status]
+    return core.gh_commit({'catalog.js': '\n'.join(lines)}, f"{label}: {', '.join(changed)}{(' — ' + note) if note else ''}")
 
 
 # ---------- Aviso de venta por WhatsApp (CallMeBot) ----------
@@ -275,7 +283,7 @@ def mark_sold(ids, note=''):
 #   WHATSAPP_NOTIFY_PHONE   número de Aram con lada de país, solo dígitos (p. ej. 5218112345678)
 #   CALLMEBOT_APIKEY        la clave que CallMeBot le manda a ese número al activarlo
 # Solo manda qué piezas se vendieron y el monto: los datos de la clienta se ven en Stripe, no pasan por terceros.
-def notify_sale(obj, ids):
+def notify_sale(obj, ids, pending=False):
     phone = re.sub(r'\D', '', os.environ.get('WHATSAPP_NOTIFY_PHONE') or '')
     key = (os.environ.get('CALLMEBOT_APIKEY') or '').strip()
     if not phone or not key:
@@ -287,10 +295,12 @@ def notify_sale(obj, ids):
     cur = (obj.get('currency') or '').upper()
     total = (obj.get('amount_total') or 0) / 100
     amount = (f'${total:,.0f} MXN' if cur == 'MXN' else f'US$ {total:,.2f}') if total else ''
-    lines = ['Nueva venta en aramtajvintage.com', ''] + [f'- {names.get(i, i)}' for i in sorted(ids)]
+    head = 'Pedido con pago pendiente (OXXO / transferencia)' if pending else 'Nueva venta en aramtajvintage.com'
+    lines = [head, ''] + [f'- {names.get(i, i)}' for i in sorted(ids)]
     if amount:
-        lines += ['', f'Total pagado (con envío): {amount}']
-    lines += ['La pieza ya aparece como SOLD OUT. Datos de envío en Stripe > Payments.']
+        lines += ['', f"Total {'por pagar' if pending else 'pagado'} (con envío): {amount}"]
+    lines += ['La pieza queda APARTADA hasta que llegue el pago; si no llega, vuelve a estar disponible sola.' if pending
+              else 'La pieza ya aparece como SOLD OUT. Datos de envío en Stripe > Payments.']
     url = 'https://api.callmebot.com/whatsapp.php?' + urllib.parse.urlencode({'phone': phone, 'text': '\n'.join(lines), 'apikey': key})
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'aramtaj-notify'}), timeout=12) as r:

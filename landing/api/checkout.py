@@ -48,16 +48,25 @@ class handler(Base):
             return self.send_json(400, {'error': 'Bad payload'})
         kind = event.get('type')
         obj = (event.get('data') or {}).get('object') or {}
-        paid = kind == 'checkout.session.async_payment_succeeded' or (
-            kind == 'checkout.session.completed' and obj.get('payment_status') in ('paid', 'no_payment_required'))
-        if not paid:
-            return self.send_json(200, {'ok': True, 'ignored': kind})
         ids = {i for i in ((obj.get('metadata') or {}).get('pieces') or '').split(',') if i}
+        status = obj.get('payment_status')
+        # Tarjeta: completed + paid → vendida.  OXXO / transferencia: completed + unpaid → apartada;
+        # async_payment_succeeded → vendida; async_payment_failed (no pagó a tiempo) → vuelve a estar disponible.
+        if kind == 'checkout.session.async_payment_succeeded' or (kind == 'checkout.session.completed' and status in ('paid', 'no_payment_required')):
+            action, args = 'sold', {}
+        elif kind == 'checkout.session.completed' and status == 'unpaid':
+            action, args = 'reserved', {}
+        elif kind == 'checkout.session.async_payment_failed':
+            action, args = 'available', {'only_from': 'reserved'}
+        else:
+            return self.send_json(200, {'ok': True, 'ignored': kind})
         if not ids:
             return self.send_json(200, {'ok': True, 'pieces': []})
         try:
-            sha = st.mark_sold(ids, obj.get('id', ''))
+            sha = st.mark_status(ids, action, obj.get('id', ''), **args)
         except Exception as e:  # noqa: BLE001  — 500 hace que Stripe vuelva a intentar más tarde
             return self.send_json(500, {'error': str(e)})
-        notified = st.notify_sale(obj, ids) if sha else False   # solo la primera vez (Stripe puede reenviar el evento)
-        return self.send_json(200, {'ok': True, 'pieces': sorted(ids), 'commit': sha, 'notified': notified})
+        notified = False
+        if sha and action in ('sold', 'reserved'):   # solo la primera vez (Stripe puede reenviar el evento)
+            notified = st.notify_sale(obj, ids, pending=action == 'reserved')
+        return self.send_json(200, {'ok': True, 'action': action, 'pieces': sorted(ids), 'commit': sha, 'notified': notified})
