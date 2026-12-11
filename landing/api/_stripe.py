@@ -231,8 +231,11 @@ def create_session(ids, origin, lang='en'):
     except Exception as e:  # noqa: BLE001  — si falla, Checkout crea el cliente (recibo en el idioma por defecto)
         params['customer_creation'] = 'always'
         print('stripe customer locale failed:', e)
+        params['_err'] = str(e)[:200]
+    err = params.pop('_err', '')
     s = call('POST', '/checkout/sessions', params)
     s['_locale_ok'] = 'customer' in params
+    s['_locale_err'] = err
     return s, []
 
 

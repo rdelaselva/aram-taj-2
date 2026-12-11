@@ -35,7 +35,7 @@ class handler(Base):
             return self.send_json(502, {'error': str(e)})
         if bad:
             return self.send_json(409, {'error': 'Some pieces cannot be paid online', 'pieces': bad})
-        return self.send_json(200, {'url': s['url'], 'locale': bool(s.get('_locale_ok'))})
+        return self.send_json(200, {'url': s['url'], 'locale': bool(s.get('_locale_ok')), 'locale_err': s.get('_locale_err') or None})
 
     def webhook(self):
         n = int(self.headers.get('Content-Length') or 0)
