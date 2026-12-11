@@ -220,10 +220,16 @@ def create_session(ids, origin, lang='en'):
         'phone_number_collection': {'enabled': True},
         'billing_address_collection': 'auto',
         'expires_at': int(time.time()) + 30 * 60,   # 30 min: una pieza única no se queda apartada en un pago abandonado
-        'customer_creation': 'always',   # las transferencias bancarias (SPEI) necesitan un cliente en Stripe
         'metadata': {'pieces': piece_ids[:480], 'site': 'aramtaj'},
         'payment_intent_data': {'metadata': {'pieces': piece_ids[:480]}, 'description': ('Aram Taj — ' + piece_ids)[:300]},
     }
+    # Cliente con su idioma: Stripe manda el recibo y los datos de OXXO / transferencia en el idioma de la clienta
+    # (preferred_locales). Las transferencias (SPEI) también necesitan un cliente.
+    try:
+        params['customer'] = call('POST', '/customers', {'preferred_locales': ['es-419' if es else 'en'],
+                                                         'metadata': {'site': 'aramtaj', 'lang': 'es' if es else 'en'}})['id']
+    except Exception:  # noqa: BLE001  — si falla, Checkout crea el cliente (recibo en el idioma por defecto)
+        params['customer_creation'] = 'always'
     s = call('POST', '/checkout/sessions', params)
     return s, []
 
