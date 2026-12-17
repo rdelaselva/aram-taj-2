@@ -780,7 +780,9 @@ def clean_ledger(data):
                 return 0.0
         out.append({'id': str(e.get('id', ''))[:40], 'pieceId': str(e.get('pieceId', ''))[:60], 'name': str(e.get('name', ''))[:160],
                     'img': str(e.get('img', ''))[:200], 'date': str(e.get('date', ''))[:10], 'price': num(e.get('price')),
-                    'cost': num(e.get('cost')), 'delivery': num(e.get('delivery')), 'note': str(e.get('note', ''))[:300]})
+                    'cost': num(e.get('cost')), 'delivery': num(e.get('delivery')), 'note': str(e.get('note', ''))[:300],
+                    # moneda en que se capturó la venta y el tipo de cambio de ese día (sin "cur" = dólares, como antes)
+                    'cur': 'mxn' if e.get('cur') == 'mxn' else 'usd', 'fx': max(0.0, min(num(e.get('fx')), 1000.0))})
     return {'entries': out}
 
 
