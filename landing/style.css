@@ -967,7 +967,12 @@ a,button{-webkit-tap-highlight-color:transparent}
   backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
   box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.25);
   transition:background .35s,border-color .35s,color .35s;white-space:nowrap;max-width:none}
-@media (max-width:600px){.sold-pill:not(.sold-pill--lg){padding:9px 16px;letter-spacing:.16em;font-size:10.5px}}
+/* tipografía del SOLD OUT: Cormorant Garamond, mayúsculas con aire (pedido 2026-12-17) */
+.sold-pill,.pc-add.is-sold{font-family:"Cormorant Garamond",Garamond,"Times New Roman",serif!important;font-weight:500!important;letter-spacing:.24em!important}
+.sold-pill{font-size:14px;line-height:1;padding:10px 24px 9px}
+.sold-pill.sold-pill--lg{font-size:16px;padding:12px 32px 11px}
+.pc-add.is-sold{font-size:17px!important}
+@media (max-width:600px){.sold-pill:not(.sold-pill--lg){padding:8px 15px 7px;letter-spacing:.2em!important;font-size:13px}}
 .cp-item:hover .sold-pill{background:#100d0b;border-color:#100d0b;text-shadow:none}
 .sold-pill--lg{position:absolute;font-size:12px;padding:13px 32px}
 .pc-gallery{position:relative}
