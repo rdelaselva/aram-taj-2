@@ -653,7 +653,21 @@ textarea:focus,input:focus,select:focus,textarea.changed,input.changed,select.ch
 .br-font span{display:block;font-size:12px;color:var(--mute);margin-top:6px}
 .br-pdf{width:100%;height:min(82vh,1100px);border:1px solid var(--line);border-radius:14px;background:#f4efe7}
 .br-h{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--mute);margin:0 0 10px}
-@media (max-width:700px){.br-grid{grid-template-columns:1fr 1fr}.br-fonts{grid-template-columns:1fr}.br-pdf{height:70vh}}
+.br-lhint{margin:-4px 0 12px}
+.br-logos{display:grid;gap:18px}
+.br-lname{font-size:13px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.br-lrow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.br-lcard{margin:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.br-lprev{height:110px;display:grid;place-items:center;padding:16px;border-bottom:1px solid var(--line);
+  background:#fff conic-gradient(#f1ece4 25%,#fff 0 50%,#f1ece4 0 75%,#fff 0) 0 0/16px 16px}
+.br-lprev.is-dark{background:#2b2520 conic-gradient(#342d27 25%,#2b2520 0 50%,#342d27 0 75%,#2b2520 0) 0 0/16px 16px}
+.br-lprev img{width:auto;height:auto;max-width:100%;max-height:78px;object-fit:contain;display:block}
+.br-lcard figcaption{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 4px;padding:9px 10px}
+.br-lcard figcaption b{font-size:13px;font-weight:600;color:var(--ink)}
+.br-lcard figcaption span{display:flex;gap:6px}
+.br-lcard figcaption a{font-size:10.5px;font-weight:600;letter-spacing:.06em;color:#a3823f;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 8px}
+.br-lcard figcaption a:hover{border-color:#a3823f}
+@media (max-width:700px){.br-grid{grid-template-columns:1fr 1fr}.br-fonts{grid-template-columns:1fr}.br-pdf{height:70vh}.br-lrow{grid-template-columns:1fr 1fr}}
 
 /* ---------- Legal: editor de documentos ---------- */
 .lg-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 10px;padding:8px 0;background:var(--bg,#fff)}
@@ -1729,6 +1743,8 @@ async function renderSubs(p) {
 const BRAND = {
   colors: [['Gold', '#A3823F'], ['Beige', '#E9DCC8'], ['Cream', '#F3ECE2'], ['White', '#FFFFFF']],
   support: [['Sand', '#DFD0B8'], ['Linen', '#EBE5DD'], ['Ivory', '#EFE6D6'], ['Onyx', '#100D0B']],
+  logos: [['logo', 'Full logo'], ['monogram', 'Monogram'], ['name', 'Name']],
+  logoColors: [['gold', 'Gold', false], ['onyx', 'Onyx', false], ['cream', 'Cream', true], ['white', 'White', true]],
 };
 function renderBrand(p) {
   const sw = ([n, h]) => `<button class="br-sw" type="button" data-hex="${h}" title="Copy ${h}"><i style="background:${h}"></i><b>${n}</b><span>${h}</span></button>`;
@@ -1742,7 +1758,13 @@ function renderBrand(p) {
     <div class="br-grid">${BRAND.colors.map(sw).join('')}</div>
     <p class="br-h" style="margin-top:18px">Supporting colors</p>
     <div class="br-grid">${BRAND.support.map(sw).join('')}</div>
-    <p class="br-h" style="margin-top:18px">Typography</p>
+    <p class="br-h" style="margin-top:18px">Logos · transparent background</p>
+    <p class="hint br-lhint">PNG for social media, Canva and WhatsApp · SVG for print and design (scales without losing quality). Cream and White are for dark backgrounds.</p>
+    <div class="br-logos">${BRAND.logos.map(([k, label]) => `<div class="br-logo"><p class="br-lname">${label}</p><div class="br-lrow">${BRAND.logoColors.map(([c, n, dark]) => `
+      <figure class="br-lcard"><div class="br-lprev${dark ? ' is-dark' : ''}"><img src="/img/brand/aramtaj-${k}-${c}.png?v=1" alt="Aram Taj ${label} · ${n}" loading="lazy"></div>
+        <figcaption><b>${n}</b><span><a href="/img/brand/aramtaj-${k}-${c}.png?v=1" download="aramtaj-${k}-${c}.png">PNG</a><a href="/img/brand/aramtaj-${k}-${c}.svg?v=1" download="aramtaj-${k}-${c}.svg">SVG</a></span></figcaption></figure>`).join('')}</div></div>`).join('')}</div>
+    <div class="br-acts" style="margin-top:12px"><a class="btn ghost" href="/img/brand/aramtaj-logos.zip?v=1" download>Download all logos (ZIP)</a></div>
+    <p class="br-h" style="margin-top:22px">Typography</p>
     <div class="br-fonts">
       <div class="br-font"><b style="font-family:Tinos,'Times New Roman',serif">Tinos</b><span>Headings and piece names · Regular 400, roman and italic · Google Fonts</span></div>
       <div class="br-font"><b style="font-family:Inter,system-ui,sans-serif">Inter</b><span>Text, menu, buttons and prices · 400 · 500 · 600 · Google Fonts</span></div>
