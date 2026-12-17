@@ -249,7 +249,7 @@ button.dark{background:#e9dcc8;color:#2b0f17;border-radius:99px;padding:10px 18p
 .fr-views{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap}
 .fr-view{display:grid;gap:8px;justify-items:center;margin:0}
 .fr-view figcaption{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--mute)}
-.fr-box{position:relative;height:var(--h,min(52vh,440px));max-width:100%;border-radius:0;overflow:hidden;background:#f3ece2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px var(--line)}
+.fr-box{position:relative;width:min(calc(var(--h,min(52vh,440px)) * var(--r,1)),calc(100vw - 72px));height:auto;aspect-ratio:var(--r,1);max-width:100%;flex:none;border-radius:0;overflow:hidden;background:#f3ece2;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 0 0 1px var(--line)}
 .fr-box.drag{cursor:grabbing}
 .fr-box img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 .fr-box::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)) 0 66.66%/100% 1px no-repeat;opacity:0;transition:opacity .2s}
@@ -266,7 +266,9 @@ button.dark{background:#e9dcc8;color:#2b0f17;border-radius:99px;padding:10px 18p
   .fr-dlg .ed-foot{gap:8px}
   .fr-body{padding:12px 16px 18px}
   .fr-views{gap:12px;flex-direction:column;align-items:center}
-  .fr-box{height:var(--hm,52dvh)}
+  .fr-dlg{max-width:100vw}
+  .fr-view{width:100%}
+  .fr-box{width:min(calc(var(--hm,52dvh) * var(--r,1)),calc(100vw - 32px))}
 }
 /* Pulido: publicación visible, filas compactas en el celular */
 .status.pub{color:var(--gold-text)}
@@ -722,7 +724,7 @@ function adjustPhoto(src, fr, kind) {
       <div class="ed-head"><h3>Adjust <em>photo</em></h3><button class="icon" data-x aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="ed-body fr-body">
         <p class="fr-hint">Drag the photo to move it. Use − and + (or the slider) to zoom out and in. This is exactly how it will look on the site.</p>
-        <div class="fr-views">${kind.views.map((v, i) => `<figure class="fr-view"><div class="fr-box" style="aspect-ratio:${v.r};${kind.hs ? `--h:${kind.hs[i]};` : ''}${kind.hm ? `--hm:${kind.hm[i]}` : ''}"><img src="${esc(srcOf(src))}" alt="" draggable="false"></div>${kind.views.length > 1 ? `<figcaption>${v.label}</figcaption>` : ''}</figure>`).join('')}</div>
+        <div class="fr-views">${kind.views.map((v, i) => `<figure class="fr-view"><div class="fr-box" style="--r:${v.r};${kind.hs ? `--h:${kind.hs[i]};` : ''}${kind.hm ? `--hm:${kind.hm[i]}` : ''}"><img src="${esc(srcOf(src))}" alt="" draggable="false"></div>${kind.views.length > 1 ? `<figcaption>${v.label}</figcaption>` : ''}</figure>`).join('')}</div>
         <div class="fr-zoom"><button type="button" class="zb" data-z="-1" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><input type="range" min="0.5" max="3" step="0.01" value="${z}" aria-label="Zoom"><button type="button" class="zb" data-z="1" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><b></b></div>
       </div>
       <div class="ed-foot"><button class="btn ghost" id="frc">Center</button><button class="btn ghost" id="frr">Reset</button><span class="grow"></span><button class="btn ghost fr-cancel" data-x>Cancel</button><button class="btn" id="frok">Done <i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9.5"/></svg></i></button></div>`;
