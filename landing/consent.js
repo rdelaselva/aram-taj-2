@@ -7,7 +7,7 @@
      InitiateCheckout al tocar "pagar" · Contact al tocar WhatsApp · Purchase en thanks.html cuando Stripe confirma el pago.
    Prueba: ?consent=reset borra la elección y vuelve a mostrar el aviso. */
 (() => {
-  const PIXEL_ID = '';   // ← ID del conjunto de datos (Pixel) de Meta, solo números. Vacío = el pixel no se carga.
+  const PIXEL_ID = '1168375766158021';   // ← ID del conjunto de datos (Pixel) de Meta, solo números. Vacío = el pixel no se carga.
   const KEY = 'at_consent';
   const root = document.documentElement;
   const es = () => root.lang === 'es';
