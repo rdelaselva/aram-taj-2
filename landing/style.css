@@ -961,7 +961,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 }
 
 /* ---------- Pieza vendida: pill de vidrio al centro de la foto; negro al pasar el mouse ---------- */
-.sold-pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;
+.sold-pill{position:absolute;left:14px;top:14px;transform:none;z-index:3;pointer-events:none;
   padding:11px 26px;border-radius:99px;font:600 11px/1 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#fff;
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);
   backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
@@ -972,7 +972,9 @@ a,button{-webkit-tap-highlight-color:transparent}
 .sold-pill{font-size:14px;line-height:1;padding:10px 24px 9px}
 .sold-pill.sold-pill--lg{font-size:16px;padding:12px 32px 11px}
 .pc-add.is-sold{font-size:17px!important}
-@media (max-width:600px){.sold-pill:not(.sold-pill--lg){padding:8px 15px 7px;letter-spacing:.2em!important;font-size:13px}}
+/* esquina superior izquierda de la foto (pedido 2026-12-17) */
+.sold-pill.sold-pill--lg{left:20px;top:20px}
+@media (max-width:600px){.sold-pill:not(.sold-pill--lg){left:8px;top:8px;padding:7px 12px 6px;letter-spacing:.18em!important;font-size:12px}.sold-pill.sold-pill--lg{left:14px;top:14px}}
 .cp-item:hover .sold-pill{background:#100d0b;border-color:#100d0b;text-shadow:none}
 .sold-pill--lg{position:absolute;font-size:12px;padding:13px 32px}
 .pc-gallery{position:relative}
