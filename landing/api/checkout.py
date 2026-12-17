@@ -25,6 +25,9 @@ class handler(Base):
         if not st.enabled():
             return self.send_json(503, {'error': 'Online payment is not set up yet'})
         body = self.body_json()
+        if body.get('check'):   # la bolsa pregunta si aplica el 10% del Círculo (antes de pagar)
+            em, state = st.circle_check(self.headers.get('Cookie'), body.get('email'))
+            return self.send_json(200, {'circle': state, 'email': em})
         ids = body.get('ids') if isinstance(body.get('ids'), list) else []
         ids = [i for i in ids if isinstance(i, str) and re.fullmatch(r'[\w-]{1,80}', i)][:30]
         if not ids:

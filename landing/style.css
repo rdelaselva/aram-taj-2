@@ -747,6 +747,14 @@ a,button{-webkit-tap-highlight-color:transparent}
 .bag__sub small{display:block;font-family:var(--sans);font-size:11px;letter-spacing:.06em;color:var(--mute)}
 .bag__ship{margin-top:10px}.bag__ship span{white-space:nowrap}.bag__ship b{font-size:20px}
 .bag__note{font-size:12.5px;line-height:1.55;color:var(--mute)}
+.bag__club{display:grid;gap:8px;padding:12px 0;border-top:1px solid var(--line,#e5dccd)}
+.bag__club.is-ok .bag__sub b{color:var(--gold,#a3823f)}
+.bag__club-msg{font-size:12.5px;line-height:1.5;color:var(--mute)}
+.bag__club-msg.is-warn{color:#8a5a1c}
+.bag__club-ask,.bag__club-join{justify-self:start;background:none;border:0;padding:2px 0;font:inherit;font-size:12.5px;letter-spacing:.04em;color:var(--ink,#2b0f17);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bag__club-f{display:flex;gap:8px}
+.bag__club-f input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line,#e5dccd);border-radius:0;background:#fff}
+.bag__club-f button{flex:none;font:inherit;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:0 16px;border:1px solid var(--ink,#2b0f17);background:var(--ink,#2b0f17);color:#fff;cursor:pointer}
 .bag__cta{justify-content:space-between;padding:9px 9px 9px 22px;font-size:11px}
 .bag__cta i svg{width:15px;height:15px;fill:currentColor}
 .bag__clear{justify-self:center;background:none;border:0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:6px}

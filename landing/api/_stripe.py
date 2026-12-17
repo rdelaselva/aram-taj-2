@@ -277,6 +277,12 @@ def paid_before(email):
 
 def circle_email(cookie, guest_email=''):
     """Correo con derecho al 10% en esta compra, o '' si no aplica."""
+    return circle_check(cookie, guest_email)[0]
+
+
+def circle_check(cookie, guest_email=''):
+    """(correo con 10%, estado). Estado: 'ok' · 'used' (ya compró en línea) · 'not' (no está en la lista)
+    · 'none' (no hay correo que revisar) · 'error' (no se pudo leer la lista)."""
     cands = []
     phone = core.user_from_cookie(cookie)
     if phone:
@@ -291,16 +297,19 @@ def circle_email(cookie, guest_email=''):
         cands.append(g)
     cands = list(dict.fromkeys(e.strip().lower() for e in cands))
     if not cands:
-        return ''
+        return '', 'none'
     try:
         subs = {e.get('email') for e in core.gh_private_read('subscribers.json')[0].get('entries', [])}
     except Exception as e:  # noqa: BLE001
         print('circle: subscriber list unavailable:', e)
-        return ''
+        return '', 'error'
+    state = 'not'
     for em in cands:
-        if em in subs and not paid_before(em):
-            return em
-    return ''
+        if em in subs:
+            if not paid_before(em):
+                return em, 'ok'
+            state = 'used'
+    return '', state
 
 
 def verify(payload, header, tolerance=300):

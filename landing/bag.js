@@ -155,6 +155,7 @@
     const list = live.map(i => `• ${i.en}${i.price ? ` — ${money(i.price)}${es() && window.AramFX && AramFX.rate ? ` (${AramFX.usd(i.price)})` : ''}` : ''}${/^[\w-]+$/.test(i.id || '') ? `\n  ${location.origin}/p/${i.id}${es() ? '?l=es' : ''}` : ''}`).join('\n') + (circle ? `\n\n${es() ? 'Código del Círculo' : 'Circle code'}: ${circle}` : '');
     foot.innerHTML = `<p class="bag__sub"><span>${t.subtotal}</span><b>${priced.length ? (window.AramFX ? AramFX.total(priced.map(i => i.price), es()) : money(sum)) : '—'}${req && priced.length ? `<small>${t.plusReq(req)}</small>` : (req ? `<small>${t.onReq}</small>` : '')}</b></p>
       ${shipLine(t, priced)}
+      ${pay.on && priced.length ? clubLine() : ''}
       <p class="bag__note">${pay.on ? t.noteLive(pay.cur === 'auto' ? (es() ? 'mxn' : 'usd') : pay.cur) : t.note}</p>
       <button type="button" class="pill bag__pay${pay.on ? ' bag__pay--live' : ''}" aria-describedby="bag-pay-msg" aria-expanded="false"${pay.on && !priced.length ? ' disabled' : ''}>${t.pay} ${pay.on ? '<i>+</i>' : `<span class="bag__soon">${t.soon}</span>`}</button>
       <p class="bag__paymsg" id="bag-pay-msg" role="status" hidden>${t.payMsg}</p>
@@ -197,9 +198,62 @@
   // /api/checkout dice si el pago está activo. El servidor toma los precios del catálogo, nunca de la bolsa.
   const pay = { on: false, cur: 'usd', busy: false };
   fetch('/api/checkout', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-    if (j && j.enabled) { pay.on = true; pay.cur = j.currency || 'usd'; if (!root.hidden) render(); }
+    if (j && j.enabled) { pay.on = true; pay.cur = j.currency || 'usd'; if (!root.hidden) { render(); clubRefresh(); } }
   }).catch(() => {});
   const say = (txt) => { const m = panel.querySelector('.bag__paymsg'); if (!m) return; m.textContent = txt; m.hidden = false; m.classList.remove('is-in'); void m.offsetWidth; m.classList.add('is-in'); };
+  // ---------- Círculo: 10% en la primera compra en línea ----------
+  // La bolsa pregunta al servidor si aplica (correo de la cuenta o el que dejó en el Círculo / newsletter).
+  // Si no hay correo en este navegador, la clienta lo escribe aquí; si no está en la lista, se registra aquí mismo.
+  const club = { state: '', email: '', asked: null, form: false, busy: false, typed: '' };
+  const lsGet = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const C = () => es() ? {
+    ok: '10% del Círculo', okSub: 'Se descuenta al pagar con tarjeta', ask: '¿Eres del Círculo? Usa tu 10%', ph: 'Tu correo del Círculo', go: 'Aplicar',
+    not: 'Ese correo aún no está en el Círculo.', join: 'Registrarme y usar mi 10%', used: 'Ese correo ya usó su 10% en una compra anterior.',
+    other: 'Usar otro correo', bad: 'Escribe un correo válido.', err: 'No pudimos revisar tu descuento. Intenta de nuevo.', wait: 'Revisando…'
+  } : {
+    ok: '10% Circle discount', okSub: 'Comes off when you pay by card', ask: 'In the Circle? Use your 10%', ph: 'Your Circle email', go: 'Apply',
+    not: 'That email isn’t in the Circle yet.', join: 'Join and use my 10%', used: 'That email already used its 10% on a previous order.',
+    other: 'Use another email', bad: 'Please enter a valid email.', err: 'We couldn’t check your discount. Please try again.', wait: 'Checking…'
+  };
+  const escH = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function clubLine() {
+    const c = C();
+    if (club.busy) return `<div class="bag__club"><p class="bag__club-msg">${c.wait}</p></div>`;
+    if (club.state === 'ok') return `<div class="bag__club is-ok"><p class="bag__sub"><span>${c.ok}</span><b>−10%</b></p><p class="bag__club-msg">${c.okSub}${club.email ? ` · ${escH(club.email)}` : ''}</p></div>`;
+    const msg = club.state === 'not' ? c.not : club.state === 'used' ? c.used : club.state === 'bad' ? c.bad : club.state === 'error' ? c.err : '';
+    if (!club.form && !msg) return `<div class="bag__club"><button type="button" class="bag__club-ask">${c.ask}</button></div>`;
+    return `<div class="bag__club"><form class="bag__club-f" novalidate><input type="email" name="email" autocomplete="email" inputmode="email" placeholder="${c.ph}" value="${escH(club.typed)}" aria-label="${c.ph}"><button type="submit">${c.go}</button></form>
+      ${msg ? `<p class="bag__club-msg is-warn" role="status">${msg}</p>` : ''}${club.state === 'not' ? `<button type="button" class="bag__club-join">${c.join}</button>` : ''}</div>`;
+  }
+  async function checkClub(email) {
+    club.asked = email; club.busy = true; if (!root.hidden) render();
+    try {
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ check: 1, email }) });
+      const j = await r.json();
+      club.state = j.circle || 'error'; club.email = j.email || '';
+      if (club.state === 'ok' && club.email) { lsSet('at_circle_email', club.email); lsSet('at_circle_joined', '1'); club.form = false; }
+      if (club.state === 'none') club.state = '';
+    } catch (e) { club.state = email ? 'error' : ''; }
+    club.busy = false; if (!root.hidden) render();
+  }
+  function clubRefresh() {
+    if (!pay.on || club.busy) return;
+    const em = lsGet('at_circle_email');
+    if (club.asked === null || (em && em !== club.asked && club.state !== 'ok')) checkClub(em);
+  }
+  async function clubJoin() {
+    const email = club.typed;
+    club.busy = true; render();
+    try {
+      const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, source: 'bag', lang: es() ? 'es' : 'en' }) });
+      if (!r.ok) throw 0;
+      lsSet('at_circle_joined', '1'); lsSet('at_circle_email', email);
+      if (window.gtag) gtag('event', 'circle_join', { source: 'bag' });
+    } catch (e) { club.busy = false; club.state = 'error'; return render(); }
+    club.busy = false; checkClub(email);
+  }
+
   async function checkout(btn) {
     const t = T();
     btn.setAttribute('aria-expanded', 'true');
@@ -209,7 +263,7 @@
     if (!ids.length) return say(t.payBad);
     pay.busy = true; btn.disabled = true; say(t.going);
     try {
-      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, lang: es() ? 'es' : 'en', email: (window.AramCircle && AramCircle.email && AramCircle.email()) || '' }) });
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, lang: es() ? 'es' : 'en', email: club.email || lsGet('at_circle_email') }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { location.href = j.url; return; }
       say(r.status === 409 ? t.payBad : t.payErr);
@@ -234,6 +288,7 @@
     if (catalog()) sync();
     render();
     root.hidden = false;
+    clubRefresh();
     signBag();
     ensureCatalog(() => { if (!root.hidden) render(); });
     requestAnimationFrame(() => root.classList.add('is-open'));
@@ -259,6 +314,18 @@
     if (e.target.closest('.bag__clear')) return Bag.clear();
     const pay = e.target.closest('.bag__pay');
     if (pay) return checkout(pay);
+    if (e.target.closest('.bag__club-ask')) { club.form = true; render(); const i = panel.querySelector('.bag__club-f input'); if (i) i.focus(); return; }
+    if (e.target.closest('.bag__club-join')) return clubJoin();
+  });
+  root.addEventListener('input', e => { if (e.target.closest('.bag__club-f')) club.typed = e.target.value; });
+  root.addEventListener('submit', e => {
+    const f = e.target.closest('.bag__club-f');
+    if (!f) return;
+    e.preventDefault();
+    const email = f.email.value.trim().toLowerCase();
+    club.typed = email;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { club.state = 'bad'; return render(); }
+    checkClub(email);
   });
   document.addEventListener('keydown', e => {
     if (root.hidden) return;

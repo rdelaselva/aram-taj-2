@@ -23,7 +23,7 @@
         f.classList.add('ok');
         msg.textContent = es ? 'Listo, ya estás en la lista ✓' : 'You’re on the list ✓';
         msg.className = 'news__msg ok';
-        try { localStorage.setItem('at_circle_joined', '1'); } catch (x) {}
+        try { localStorage.setItem('at_circle_joined', '1'); localStorage.setItem('at_circle_email', email); } catch (x) {}   // el 10% se aplica solo al pagar en línea
       } else {
         msg.textContent = es ? 'No pudimos guardarlo. Intenta de nuevo.' : 'We couldn’t save it. Please try again.';
         msg.className = 'news__msg err';
