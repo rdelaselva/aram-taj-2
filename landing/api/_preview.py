@@ -38,9 +38,36 @@ def _set_meta(page, attr, key, value):
     return pat.sub(lambda m: tag, page, count=1) if pat.search(page) else page.replace('</head>', tag + '\n</head>', 1)
 
 
+def _exists(url):
+    try:
+        req = urllib.request.Request(url, method='HEAD', headers={'User-Agent': 'aramtaj-preview'})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return 200 <= r.status < 300
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def _share_img(base, imgs):
+    """Foto para la vista previa (WhatsApp, Instagram…): primero img/og/<foto principal> si existe; si no,
+    la miniatura ligera de la primera foto que la tenga.
+    Las fotos subidas desde el admin (img/uploads/) no tienen miniatura: entonces se usa la de otra foto de la pieza,
+    y si ninguna tiene, la foto original."""
+    imgs = [i for i in imgs if isinstance(i, str) and i]
+    if imgs and imgs[0].startswith('img/'):   # versión para compartir de la foto principal (sin recorte, ~150 KB)
+        o = 'img/og/' + imgs[0].split('/')[-1]
+        if _exists(f'{base}/{o}'):
+            return o
+    for i in imgs[:4]:
+        if i.startswith('img/'):
+            t = 'img/thumbs/' + i.split('/')[-1]
+            if _exists(f'{base}/{t}'):
+                return t
+    return imgs[0] if imgs else 'img/og-bracelets.jpg'
+
+
 def render(base, pid, es=False):
     """→ (código, encabezados, cuerpo). 302 con Location si no hay pieza."""
-    if not re.fullmatch(r'[\w-]{1,40}', pid):
+    if not re.fullmatch(r'[\w-]{1,80}', pid):
         return 302, {'Location': base + '/shop.html'}, b''
     try:
         page = _get(base + '/piece.html')
@@ -57,15 +84,16 @@ def render(base, pid, es=False):
     tail = 'Pieza única, firmada y seleccionada a mano en Europa.' if es else 'One of one, signed and handpicked across Europe.'
     desc = ' · '.join(bits + [tail])
     img = p.get('img') or (p.get('images') or ['img/og.jpg'])[0]
-    thumb = 'img/thumbs/' + img.split('/')[-1] if img.startswith('img/') else img
+    thumb = _share_img(base, [img] + [x for x in (p.get('images') or []) if x != img])
     title = f'{name} · Aram Taj'
 
     page = page.replace('<head>', '<head>\n<base href="/">', 1)
+    # el tamaño de la portada general (1200×630) no aplica a la foto de la pieza: que la plataforma lo lea sola
+    page = re.sub(r'<meta property="og:image:(?:width|height)"[^>]*>\n?', '', page)
     page = re.sub(r'<title>[^<]*</title>', lambda m: f'<title>{html.escape(title)}</title>', page, count=1)
     for attr, key, val in [('name', 'description', desc), ('property', 'og:type', 'product'),
                            ('property', 'og:title', title), ('property', 'og:description', desc),
                            ('property', 'og:url', f'{base}/p/{pid}'), ('property', 'og:image', f'{base}/{thumb}'),
-                           ('property', 'og:image:width', '800'), ('property', 'og:image:height', '1000'),
                            ('property', 'og:image:alt', name), ('name', 'twitter:card', 'summary_large_image')]:
         page = _set_meta(page, attr, key, val)
     # el código de la ficha lee ?id=: dejar la dirección como piece.html?id=… antes de que corra
