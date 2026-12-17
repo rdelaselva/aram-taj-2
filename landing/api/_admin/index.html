@@ -494,8 +494,14 @@ input::placeholder,textarea::placeholder{color:#7c6a6f}
 .rc-word{display:block;height:24px;width:auto;margin:2px auto 0}
 @media (max-width:700px){.top .top-word{height:16px}.top h1 span{font-size:10px;padding:3px 8px}}
 .rc-cats span{white-space:nowrap}
-#panel[data-title="Sales"]::before{text-align:center}
-#panel[data-title="Sales"]>.hint{margin-left:auto;margin-right:auto;text-align:center}
+#panel[data-title="Sales"]::before,#panel[data-title="Ventas"]::before{text-align:center}
+#panel[data-title="Sales"]>.hint,#panel[data-title="Ventas"]>.hint{margin-left:auto;margin-right:auto;text-align:center}
+.sl-bar{display:flex;justify-content:center;margin:-2px 0 6px}
+.sl-lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+.sl-lang button{padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute);background:none;border:0;cursor:pointer}
+.sl-lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.sale-dlg .sl-lang{position:absolute;top:16px;left:18px}
+.sale-dlg h3{margin-top:22px}
 /* Subscribers como lista de invitados */
 .gl-tools{display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto 18px}
 .gl-tools .search{flex:1;margin:0}
@@ -676,7 +682,7 @@ textarea:focus,input:focus,select:focus,textarea.changed,input.changed,select.ch
     </header>
     <nav class="mainnav" id="mainnav" aria-label="Sections">
       <button data-m="site" aria-pressed="true">Edit website</button>
-      <button data-m="Accounts" aria-pressed="false">Sales</button>
+      <button data-m="Accounts" aria-pressed="false">Sales</button><script>try{if(localStorage.getItem('adm_sales_lang')==='es')document.currentScript.previousElementSibling.textContent='Ventas'}catch(e){}</script>
       <button data-m="Subscribers" aria-pressed="false">Subscribers</button>
       <button data-m="Legal" aria-pressed="false">Legal</button>
       <button data-m="Brand" aria-pressed="false">Brand</button>
@@ -1323,6 +1329,49 @@ function focusPreview(t) {
 addEventListener('resize', () => document.querySelectorAll('textarea').forEach(grow));
 // ---------- Cuentas (privadas): ventas, costos, delivery, ganancia e inventario ----------
 let ledger = { entries: [] }, ledgerErr = '', acctPeriod = 'month';
+// Ventas y la ventana de "vendida" en inglés o español (se recuerda en cada dispositivo)
+let saleLang = (() => { try { return localStorage.getItem('adm_sales_lang') || 'en'; } catch (e) { return 'en'; } })();
+const CAT_SL = { rings: 'Anillos', necklaces: 'Collares', earrings: 'Aretes', bracelets: 'Pulseras', brooches: 'Broches', sets: 'Juegos', accessories: 'Accesorios', home: 'Objetos' };
+const SL = () => saleLang === 'es' ? {
+  loc: 'es-MX', title: 'Ventas', sold: 'Vendida', sale: 'Venta', private: 'Se guarda solo en tus Ventas privadas — nunca se muestra en el sitio.',
+  price: 'Precio de venta', cost: 'Lo que te costó la pieza', delivery: 'Costo de envío', date: 'Fecha', note: 'Nota', notePh: 'Clienta, ciudad… (opcional)',
+  cancel: 'Cancelar', skip: 'Vendida, sin registrar', mark: 'Marcar como vendida', remove: 'Quitar venta', save: 'Guardar', close: 'Cerrar',
+  added: 'Venta agregada a Ventas ✓', removed: 'Venta quitada ✓', updated: 'Venta actualizada ✓', saved: 'Ventas guardadas ✓', remember: ' · recuerda Guardar los cambios del sitio',
+  unavailable: 'Ventas no disponibles', cantSave: 'No se pudieron guardar las ventas',
+  markedSold: n => `“${n}” marcada como vendida ✓`, notMarked: 'No se marcó como vendida', again: n => `“${n}” está disponible otra vez ✓`,
+  askRemoveToo: n => `¿Quitar también la venta de "${n}" de Ventas?`, askRemove: n => `¿Quitar la venta de "${n}"? La pieza sigue marcada como vendida.`,
+  hint: 'Privado: solo tú lo ves. Cada pieza que marques como <b>Vendida</b> aparece aquí. Toca una venta para editarla.',
+  per: { month: 'Este mes', year: 'Este año', all: 'Todo' }, period: 'Periodo', receipt: 'Recibo de ventas', cap: 'Vintage bijoux · Recibo de ventas', item: 'Pieza', amount: 'Importe',
+  edit: n => `Editar la venta de ${n}`, costW: 'costo', delW: 'envío',
+  none: all => `${all ? 'Aún no hay ventas' : 'No hay ventas en este periodo'}.<br>Marca una pieza como <em>Vendida</em> y aparece aquí.`,
+  subtotal: n => `Subtotal · ${n} ${n === 1 ? 'pieza' : 'piezas'}`, costOf: 'Costo de las piezas', delTot: 'Envíos', profit: 'Ganancia', margin: m => `${m}% de margen`,
+  inColl: 'En la colección', pieces: n => `${n} ${n === 1 ? 'pieza' : 'piezas'}`, value: 'Valor en exhibición', onReq: 'Precio a consultar', cat: c => CAT_SL[c] || CAT_ES[c],
+  foot: 'Cada pieza, única.', csv: 'Exportar CSV', csvHead: ['Fecha', 'Pieza', 'Precio', 'Costo de la pieza', 'Envío', 'Ganancia', 'Nota'], csvName: 'ventas',
+  wd: ['D', 'L', 'M', 'M', 'J', 'V', 'S'], today: 'Hoy', prev: 'Mes anterior', next: 'Mes siguiente'
+} : {
+  loc: 'en-US', title: 'Sales', sold: 'Sold', sale: 'Sale', private: 'Saved only in your private Sales — never shown on the site.',
+  price: 'Sale price', cost: 'What the piece cost you', delivery: 'Delivery cost', date: 'Date', note: 'Note', notePh: 'Buyer, city… (optional)',
+  cancel: 'Cancel', skip: 'Sold, skip Sales', mark: 'Mark as sold', remove: 'Remove sale', save: 'Save', close: 'Close',
+  added: 'Sale added to Sales ✓', removed: 'Sale removed ✓', updated: 'Sale updated ✓', saved: 'Sales saved ✓', remember: ' · remember to Save changes for the site',
+  unavailable: 'Sales unavailable', cantSave: 'Could not save the sales',
+  markedSold: n => `“${n}” marked as sold ✓`, notMarked: 'Not marked as sold', again: n => `“${n}” is available again ✓`,
+  askRemoveToo: n => `Remove the sale of "${n}" from Sales too?`, askRemove: n => `Remove the sale of "${n}" from Sales? The piece stays marked as sold.`,
+  hint: 'Private: only you see this. Every piece you mark as <b>Sold</b> prints here. Tap a sale to edit it.',
+  per: { month: 'This month', year: 'This year', all: 'All time' }, period: 'Period', receipt: 'Sales receipt', cap: 'Vintage bijoux · Sales receipt', item: 'Item', amount: 'Amount',
+  edit: n => `Edit the sale of ${n}`, costW: 'cost', delW: 'delivery',
+  none: all => `No sales ${all ? 'yet' : 'in this period'}.<br>Mark a piece as <em>Sold</em> and it prints here.`,
+  subtotal: n => `Subtotal · ${n} ${n === 1 ? 'piece' : 'pieces'}`, costOf: 'Cost of pieces', delTot: 'Delivery', profit: 'Profit', margin: m => `${m}% margin`,
+  inColl: 'In the collection', pieces: n => `${n} pieces`, value: 'Value on display', onReq: 'Price on request', cat: c => CAT_ES[c],
+  foot: 'Every piece, one of one.', csv: 'Export CSV', csvHead: ['Date', 'Piece', 'Price', 'Piece cost', 'Delivery', 'Profit', 'Note'], csvName: 'sales',
+  wd: ['S', 'M', 'T', 'W', 'T', 'F', 'S'], today: 'Today', prev: 'Previous month', next: 'Next month'
+};
+// nombre de la pieza en el idioma elegido (la venta guarda el nombre en inglés; el español sale del catálogo)
+const saleName = (id, en) => saleLang === 'es' ? (((data && data.catalog || []).find(x => x.id === id) || {}).es || en) : en;
+const slSwitch = () => `<div class="sl-lang" role="group" aria-label="Language / Idioma"><button type="button" data-sl="en" aria-pressed="${saleLang === 'en'}">EN</button><button type="button" data-sl="es" aria-pressed="${saleLang === 'es'}">ES</button></div>`;
+function setSaleLang(l) {
+  saleLang = l; try { localStorage.setItem('adm_sales_lang', l); } catch (e) {}
+  const nb = document.querySelector('[data-m="Accounts"]'); if (nb) nb.textContent = SL().title;
+}
 const money = n => 'US$ ' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 const num = v => { const n = parseFloat(String(v ?? '').replace(/[$,\s]/g, '')); return isFinite(n) ? n : 0; };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -1331,61 +1380,70 @@ async function loadLedger() {
   try {
     const r = await fetch('/api/ledger');
     const j = await r.json();
-    if (!r.ok) { ledgerErr = j.error || 'Sales unavailable'; ledger = { entries: [] }; return; }
+    if (!r.ok) { ledgerErr = j.error || SL().unavailable; ledger = { entries: [] }; return; }
     ledger = j;
-  } catch (e) { ledgerErr = 'Sales unavailable'; }
+  } catch (e) { ledgerErr = SL().unavailable; }
 }
-async function saveLedger(msg = 'Sales saved ✓') {
+async function saveLedger(msg = SL().saved) {
   if (ledgerErr) return status(ledgerErr, 'err');
   try {
     const r = await fetch('/api/ledger', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ledger) });
     const j = await r.json();
-    if (!r.ok) throw new Error(j.error || 'Could not save the sales');
-    status(msg + (dirty ? ' · remember to Save changes for the site' : ''), 'ok');
+    if (!r.ok) throw new Error(j.error || SL().cantSave);
+    status(msg + (dirty ? SL().remember : ''), 'ok');
   } catch (e) { status(e.message, 'err'); }
 }
 function askSale(it, already = false) {   // already = la pieza ya se guardó como vendida (desde la ficha)
   const prev = ledger.entries.find(e => e.pieceId === it.id);
   const d = document.createElement('dialog');
   d.className = 'sale-dlg';
-  d.innerHTML = `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h3>Sold: <em>${esc(it.en || 'piece')}</em></h3>
-    <p class="hint">Saved only in your private Sales — never shown on the site.</p>
-    <label>Sale price <span class="price"><b>US$</b><input type="text" name="price" inputmode="decimal" value="${prev ? prev.price : (it.price ?? '')}"></span></label>
-    <label>What the piece cost you <span class="price"><b>US$</b><input type="text" name="cost" inputmode="decimal" value="${prev ? prev.cost || '' : ''}" placeholder="0"></span></label>
-    <label>Delivery cost <span class="price"><b>US$</b><input type="text" name="delivery" inputmode="decimal" value="${prev ? prev.delivery || '' : ''}" placeholder="0"></span></label>
-    <label>Date <input name="date" type="date" value="${prev ? prev.date : today()}"></label>
-    <label>Note <input type="text" name="note" value="${esc(prev ? prev.note : '')}" placeholder="Buyer, city… (optional)"></label>
-    <div class="sale-dlg__btns"><button type="button" class="ghost plain" data-cancel>Cancel</button><button value="skip" type="submit" class="ghost">Sold, skip Sales</button><button value="ok" type="submit" class="dark">Mark as sold</button></div>
-  </form>`;
+  const form = (vals) => { const t = SL(); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    ${slSwitch()}
+    <h3>${t.sold}: <em>${esc(saleName(it.id, it.en) || 'piece')}</em></h3>
+    <p class="hint">${t.private}</p>
+    <label>${t.price} <span class="price"><b>US$</b><input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
+    <label>${t.cost} <span class="price"><b>US$</b><input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
+    <label>${t.delivery} <span class="price"><b>US$</b><input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
+    <label>${t.date} <input name="date" type="date" value="${esc(vals.date)}"></label>
+    <label>${t.note} <input type="text" name="note" value="${esc(vals.note)}" placeholder="${t.notePh}"></label>
+    <div class="sale-dlg__btns"><button type="button" class="ghost plain" data-cancel>${t.cancel}</button><button value="skip" type="submit" class="ghost">${t.skip}</button><button value="ok" type="submit" class="dark">${t.mark}</button></div>
+  </form>`; };
+  const readVals = () => { const f = d.querySelector('form'); return f ? { price: f.price.value, cost: f.cost.value, delivery: f.delivery.value, date: f.date.value, note: f.note.value } : {}; };
+  const wire = () => {
+    mountDate(d);
+    d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel'));
+    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); d.innerHTML = form(v); wire(); });
+  };
+  d.innerHTML = form({ price: prev ? prev.price : (it.price ?? ''), cost: prev ? prev.cost || '' : '', delivery: prev ? prev.delivery || '' : '', date: prev ? prev.date : today(), note: prev ? prev.note : '' });
   document.body.appendChild(d);
-  mountDate(d);
+  wire();
   d.addEventListener('close', async () => {
-    const v = d.returnValue;
-    const f0 = d.querySelector('form');
-    const vals = f0 ? { price: f0.price.value, cost: f0.cost.value, delivery: f0.delivery.value, date: f0.date.value, note: f0.note.value } : {};
+    const v = d.returnValue, t = SL();
+    const vals = readVals();
     d.remove();
-    if (already && v !== 'ok') return status('“' + (it.en || 'Piece') + '” marked as sold ✓', 'ok');
+    const nm = saleName(it.id, it.en) || 'Piece';
+    if (already && v !== 'ok') return status(t.markedSold(nm), 'ok');
     if (v !== 'ok' && v !== 'skip') {   // cerró sin decidir (Esc / fuera): la pieza sigue disponible
       it.saleStatus = 'available'; if (tab === 'Pieces by category') renderCatalog($('#panel'));
-      return status('Not marked as sold', '');
+      return status(t.notMarked, '');
     }
     if (v === 'ok') {
       const e = prev || { id: 's' + Date.now().toString(36), pieceId: it.id };
       Object.assign(e, { name: it.en, img: it.img, price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || today(), note: (vals.note || '').trim() });
       if (!prev) ledger.entries.push(e);
-      await saveLedger('Sale added to Sales ✓');
+      await saveLedger(t.added);
     }
-    if (!already) await saveSite('“' + (it.en || 'Piece') + '” marked as sold ✓');
+    if (!already) await saveSite(t.markedSold(nm));
   });
-  d.addEventListener('click', ev => { if (ev.target === d) d.close('cancel'); }); d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel')); d.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); d.close('ok'); } });   // Enter = el botón principal   // tocar afuera cierra
+  d.addEventListener('click', ev => { if (ev.target === d) d.close('cancel'); }); d.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); d.close('ok'); } });   // Enter = el botón principal   // tocar afuera cierra
   d.showModal();
   d.querySelector('[name=delivery]').focus();
 }
 async function unsell(it) {
   const i = ledger.entries.findIndex(e => e.pieceId === it.id);
-  if (i >= 0 && confirm(`Remove the sale of "${it.en}" from Sales too?`)) { ledger.entries.splice(i, 1); await saveLedger('Sale removed ✓'); }
-  await saveSite('“' + (it.en || 'Piece') + '” is available again ✓');
+  const t = SL(), nm = saleName(it.id, it.en) || 'Piece';
+  if (i >= 0 && confirm(t.askRemoveToo(nm))) { ledger.entries.splice(i, 1); await saveLedger(t.removed); }
+  await saveSite(t.again(nm));
 }
 // Editar una venta del recibo (precio, costo, envío, fecha, nota) o quitarla
 // Calendario propio (el del navegador no se puede pintar): fecha en serif, mes con flechas, días en círculo
@@ -1399,17 +1457,17 @@ function mountDate(root) {
     inp.after(box); box.append(btn, cal);
     let view;
     const parse = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); };
-    const label = () => { btn.innerHTML = `<span>${parse(inp.value).toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>`; btn.setAttribute('aria-expanded', String(!cal.hidden)); };
+    const label = () => { btn.innerHTML = `<span>${parse(inp.value).toLocaleDateString(SL().loc, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' })}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>`; btn.setAttribute('aria-expanded', String(!cal.hidden)); };
     const draw = () => {
       const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
       const t = new Date(), today = ISO(t.getFullYear(), t.getMonth(), t.getDate());
-      cal.innerHTML = `<div class="dp-head"><button type="button" data-mv="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
-        <b>${view.toLocaleDateString('en-US', { month: 'long' })} <em>${y}</em></b>
-        <button type="button" data-mv="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
-        <div class="dp-grid">${['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(d => `<span class="dp-wd">${d}</span>`).join('')}${'<span></span>'.repeat(first)}${Array.from({ length: days }, (_, i) => {
+      cal.innerHTML = `<div class="dp-head"><button type="button" data-mv="-1" aria-label="${SL().prev}"><svg viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+        <b>${view.toLocaleDateString(SL().loc, { month: 'long' })} <em>${y}</em></b>
+        <button type="button" data-mv="1" aria-label="${SL().next}"><svg viewBox="0 0 24 24"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
+        <div class="dp-grid">${SL().wd.map(d => `<span class="dp-wd">${d}</span>`).join('')}${'<span></span>'.repeat(first)}${Array.from({ length: days }, (_, i) => {
           const iso = ISO(y, m, i + 1);
           return `<button type="button" data-d="${iso}" class="${iso === inp.value ? 'on' : ''}${iso === today ? ' today' : ''}" aria-label="${new Date(y, m, i + 1).toDateString()}">${i + 1}</button>`; }).join('')}</div>
-        <div class="dp-foot"><button type="button" data-today>Today</button></div>`;
+        <div class="dp-foot"><button type="button" data-today>${SL().today}</button></div>`;
     };
     btn.onclick = () => { cal.hidden = !cal.hidden; if (!cal.hidden) { view = parse(inp.value); view.setDate(1); draw(); } label(); };
     cal.addEventListener('click', e => {
@@ -1458,30 +1516,38 @@ function editSale(e, p) {
   if (!e) return;
   const d = document.createElement('dialog');
   d.className = 'sale-dlg';
-  d.innerHTML = `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h3>Sale: <em>${esc(e.name || 'piece')}</em></h3>
-    <label>Sale price <span class="price"><b>US$</b><input type="text" name="price" inputmode="decimal" value="${e.price || ''}"></span></label>
-    <label>What the piece cost you <span class="price"><b>US$</b><input type="text" name="cost" inputmode="decimal" value="${e.cost || ''}" placeholder="0"></span></label>
-    <label>Delivery cost <span class="price"><b>US$</b><input type="text" name="delivery" inputmode="decimal" value="${e.delivery || ''}" placeholder="0"></span></label>
-    <label>Date <input name="date" type="date" value="${esc(e.date)}"></label>
-    <label>Note <input type="text" name="note" value="${esc(e.note || '')}" placeholder="Buyer, city… (optional)"></label>
-    <div class="sale-dlg__btns"><button value="del" type="submit" class="ghost danger-link">Remove sale</button><button type="button" class="ghost" data-cancel>Cancel</button><button value="ok" type="submit" class="dark">Save</button></div>
-  </form>`;
+  const form = (vals) => { const t = SL(); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    ${slSwitch()}
+    <h3>${t.sale}: <em>${esc(saleName(e.pieceId, e.name) || 'piece')}</em></h3>
+    <label>${t.price} <span class="price"><b>US$</b><input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
+    <label>${t.cost} <span class="price"><b>US$</b><input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
+    <label>${t.delivery} <span class="price"><b>US$</b><input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
+    <label>${t.date} <input name="date" type="date" value="${esc(vals.date)}"></label>
+    <label>${t.note} <input type="text" name="note" value="${esc(vals.note)}" placeholder="${t.notePh}"></label>
+    <div class="sale-dlg__btns"><button value="del" type="submit" class="ghost danger-link">${t.remove}</button><button type="button" class="ghost" data-cancel>${t.cancel}</button><button value="ok" type="submit" class="dark">${t.save}</button></div>
+  </form>`; };
+  const readVals = () => { const f = d.querySelector('form'); return { price: f.price.value, cost: f.cost.value, delivery: f.delivery.value, date: f.date.value, note: f.note.value }; };
+  const wire = () => {
+    mountDate(d);
+    d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel'));
+    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); d.innerHTML = form(v); wire(); renderAccounts(p); });
+  };
+  d.innerHTML = form({ price: e.price || '', cost: e.cost || '', delivery: e.delivery || '', date: e.date, note: e.note || '' });
   document.body.appendChild(d);
-  mountDate(d);
+  wire();
   d.addEventListener('close', async () => {
-    const v = d.returnValue, f = d.querySelector('form');
-    const vals = { price: f.price.value, cost: f.cost.value, delivery: f.delivery.value, date: f.date.value, note: f.note.value };
+    const v = d.returnValue, t = SL();
+    const vals = readVals();
     d.remove();
     if (v === 'del') {
-      if (!confirm(`Remove the sale of "${e.name}" from Sales? The piece stays marked as sold.`)) return;
-      ledger.entries = ledger.entries.filter(x => x !== e); renderAccounts(p); return saveLedger('Sale removed ✓');
+      if (!confirm(t.askRemove(saleName(e.pieceId, e.name)))) return;
+      ledger.entries = ledger.entries.filter(x => x !== e); renderAccounts(p); return saveLedger(t.removed);
     }
     if (v !== 'ok') return;
     Object.assign(e, { price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || e.date, note: vals.note.trim() });
-    renderAccounts(p); saveLedger('Sale updated ✓');
+    renderAccounts(p); saveLedger(t.updated);
   });
-  d.addEventListener('click', ev => { if (ev.target === d) d.close('cancel'); }); d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel')); d.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); d.close('ok'); } });   // Enter = el botón principal
+  d.addEventListener('click', ev => { if (ev.target === d) d.close('cancel'); }); d.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); d.close('ok'); } });   // Enter = el botón principal
   d.showModal();
 }
 function inPeriod(e) {
@@ -1500,49 +1566,52 @@ function renderAccounts(p) {
   const rev = sales.reduce((a, e) => a + e.price, 0), cost = sales.reduce((a, e) => a + e.cost, 0), del = sales.reduce((a, e) => a + e.delivery, 0);
   const profit = rev - cost - del, margin = rev ? Math.round(profit / rev * 100) : 0;
   const byCat = data.cats.map(c => [c, stock.filter(x => x.cat === c).length]).filter(x => x[1]);
-  const per = { month: 'This month', year: 'This year', all: 'All time' };
+  const t = SL(), per = t.per;
+  p.dataset.title = t.title;
   const now = new Date();
-  const stamp = acctPeriod === 'month' ? now.toLocaleString('en-US', { month: 'long', year: 'numeric' }) : acctPeriod === 'year' ? String(now.getFullYear()) : 'All time';
-  const fmtDate = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+  const stamp = acctPeriod === 'month' ? now.toLocaleString(t.loc, { month: 'long', year: 'numeric' }) : acctPeriod === 'year' ? String(now.getFullYear()) : per.all;
+  const fmtDate = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString(t.loc, { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
   const neg = v => v ? '− ' + money(v) : money(0);
   p.innerHTML = `
-    ${ledgerErr ? `<p class="hint err-hint">${esc(ledgerErr)}</p>` : `<p class="hint">Private: only you see this. Every piece you mark as <b>Sold</b> prints here. Tap a sale to edit it.</p>`}
-    <div class="rc-per" role="tablist" aria-label="Period">${Object.entries(per).map(([k, v]) => `<button role="tab" data-per="${k}" aria-selected="${k === acctPeriod}">${v}</button>`).join('')}</div>
-    <div class="rc-wrap"><article class="rc" aria-label="Sales receipt">
+    <div class="sl-bar">${slSwitch()}</div>
+    ${ledgerErr ? `<p class="hint err-hint">${esc(ledgerErr)}</p>` : `<p class="hint">${t.hint}</p>`}
+    <div class="rc-per" role="tablist" aria-label="${t.period}">${Object.entries(per).map(([k, v]) => `<button role="tab" data-per="${k}" aria-selected="${k === acctPeriod}">${v}</button>`).join('')}</div>
+    <div class="rc-wrap"><article class="rc" aria-label="${t.receipt}">
       <header class="rc-top">
         <img src="/img/aramtaj-isotipo.svg" alt="">
         <h3><img class="rc-word" src="/img/aramtaj-wordmark-bold.svg?v=4" alt="Aram Taj"></h3>
-        <p class="rc-cap">Vintage bijoux · Sales receipt</p>
+        <p class="rc-cap">${t.cap}</p>
         <p class="rc-stamp">${esc(stamp)}</p>
       </header>
-      <div class="rc-cols"><span>Item</span><span>Amount</span></div>
-      ${sales.length ? `<ol class="rc-items">${sales.map(e => `
-        <li><button class="rc-item" data-sale="${esc(e.id)}" aria-label="Edit the sale of ${esc(e.name)}">
-          <span class="rc-name">${esc(e.name)}</span><span class="rc-amt">${money(e.price)}</span>
-          <span class="rc-sub">${esc(fmtDate(e.date))}${e.cost ? ' · cost ' + money(e.cost) : ''}${e.delivery ? ' · delivery ' + money(e.delivery) : ''}${e.note ? ' · ' + esc(e.note) : ''}</span>
-        </button></li>`).join('')}</ol>` : `<p class="rc-none">No sales ${acctPeriod === 'all' ? 'yet' : 'in this period'}.<br>Mark a piece as <em>Sold</em> and it prints here.</p>`}
+      <div class="rc-cols"><span>${t.item}</span><span>${t.amount}</span></div>
+      ${sales.length ? `<ol class="rc-items">${sales.map(e => { const nm = saleName(e.pieceId, e.name); return `
+        <li><button class="rc-item" data-sale="${esc(e.id)}" aria-label="${esc(t.edit(nm))}">
+          <span class="rc-name">${esc(nm)}</span><span class="rc-amt">${money(e.price)}</span>
+          <span class="rc-sub">${esc(fmtDate(e.date))}${e.cost ? ` · ${t.costW} ` + money(e.cost) : ''}${e.delivery ? ` · ${t.delW} ` + money(e.delivery) : ''}${e.note ? ' · ' + esc(e.note) : ''}</span>
+        </button></li>`; }).join('')}</ol>` : `<p class="rc-none">${t.none(acctPeriod === 'all')}</p>`}
       <div class="rc-sum">
-        <p class="rc-line"><span>Subtotal · ${sales.length} ${sales.length === 1 ? 'piece' : 'pieces'}</span><i></i><b>${money(rev)}</b></p>
-        <p class="rc-line"><span>Cost of pieces</span><i></i><b>${neg(cost)}</b></p>
-        <p class="rc-line"><span>Delivery</span><i></i><b>${neg(del)}</b></p>
+        <p class="rc-line"><span>${t.subtotal(sales.length)}</span><i></i><b>${money(rev)}</b></p>
+        <p class="rc-line"><span>${t.costOf}</span><i></i><b>${neg(cost)}</b></p>
+        <p class="rc-line"><span>${t.delTot}</span><i></i><b>${neg(del)}</b></p>
       </div>
-      <div class="rc-total"><span>Profit</span><b>${money(profit)}</b></div>
-      <p class="rc-margin">${rev ? margin + '% margin' : '&nbsp;'}</p>
+      <div class="rc-total"><span>${t.profit}</span><b>${money(profit)}</b></div>
+      <p class="rc-margin">${rev ? t.margin(margin) : '&nbsp;'}</p>
       <div class="rc-inv">
-        <p class="rc-line"><span>In the collection</span><i></i><b>${stock.length} pieces</b></p>
-        <p class="rc-line"><span>Value on display</span><i></i><b>${money(stockValue)}</b></p>
-        ${onReq ? `<p class="rc-line"><span>Price on request</span><i></i><b>${onReq}</b></p>` : ''}
-        <p class="rc-cats">${byCat.map(([c, n]) => `<span>${CAT_ES[c]} <b>${n}</b></span>`).join('')}</p>
+        <p class="rc-line"><span>${t.inColl}</span><i></i><b>${t.pieces(stock.length)}</b></p>
+        <p class="rc-line"><span>${t.value}</span><i></i><b>${money(stockValue)}</b></p>
+        ${onReq ? `<p class="rc-line"><span>${t.onReq}</span><i></i><b>${onReq}</b></p>` : ''}
+        <p class="rc-cats">${byCat.map(([c, n]) => `<span>${t.cat(c)} <b>${n}</b></span>`).join('')}</p>
       </div>
-      <footer class="rc-foot"><p>Every piece, one of one.</p><span>aramtajvintage.com</span></footer>
+      <footer class="rc-foot"><p>${t.foot}</p><span>aramtajvintage.com</span></footer>
     </article></div>
-    <div class="rc-actions"><button class="ghost" id="csv">Export CSV</button></div>`;
+    <div class="rc-actions"><button class="ghost" id="csv">${t.csv}</button></div>`;
+  p.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { setSaleLang(b.dataset.sl); renderAccounts(p); });
   p.querySelectorAll('[data-per]').forEach(b => b.onclick = () => { acctPeriod = b.dataset.per; renderAccounts(p); });
   p.querySelectorAll('[data-sale]').forEach(b => b.onclick = () => editSale(ledger.entries.find(x => x.id === b.dataset.sale), p));
   p.querySelector('#csv').onclick = () => {
-    const rows = [['Date', 'Piece', 'Price', 'Piece cost', 'Delivery', 'Profit', 'Note'], ...sales.map(e => [e.date, e.name, e.price, e.cost, e.delivery, +(e.price - e.cost - e.delivery).toFixed(2), e.note])];
+    const rows = [t.csvHead, ...sales.map(e => [e.date, saleName(e.pieceId, e.name), e.price, e.cost, e.delivery, +(e.price - e.cost - e.delivery).toFixed(2), e.note])];
     const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), download: `aramtaj-sales-${acctPeriod}-${today()}.csv` });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' })), download: `aramtaj-${t.csvName}-${acctPeriod}-${today()}.csv` });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
 }
