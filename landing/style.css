@@ -966,7 +966,8 @@ a,button{-webkit-tap-highlight-color:transparent}
   background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.55);
   backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2);
   box-shadow:0 8px 24px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.25);
-  transition:background .35s,border-color .35s,color .35s}
+  transition:background .35s,border-color .35s,color .35s;white-space:nowrap;max-width:none}
+@media (max-width:600px){.sold-pill:not(.sold-pill--lg){padding:9px 16px;letter-spacing:.16em;font-size:10.5px}}
 .cp-item:hover .sold-pill{background:#100d0b;border-color:#100d0b;text-shadow:none}
 .sold-pill--lg{position:absolute;font-size:12px;padding:13px 32px}
 .pc-gallery{position:relative}
