@@ -8,19 +8,20 @@
   const CODE = 'BIJOUX10';            // confirmado por Jair (2026-11-28): 10% en la primera pieza
   const WA = 'https://wa.me/528119997720';
   const DELAY = 1800, SNOOZE_DAYS = 3;
-  const K = { joined: 'at_circle_joined', dismissed: 'at_circle_dismissed_at', session: 'at_circle_shown' };
+  const K = { joined: 'at_circle_joined', email: 'at_circle_email', dismissed: 'at_circle_dismissed_at', session: 'at_circle_shown' };
   const get = (s, k) => { try { return s.getItem(k); } catch (e) { return null; } };
   const set = (s, k, v) => { try { s.setItem(k, v); } catch (e) {} };
   const joined = () => get(localStorage, K.joined) === '1';
-  window.AramCircle = { code: () => (joined() ? CODE : '') };
+  // email(): el pago en línea lo manda al servidor, que revisa la lista y aplica el 10% si es la primera compra
+  window.AramCircle = { code: () => (joined() ? CODE : ''), email: () => (joined() ? get(localStorage, K.email) || '' : '') };
 
   const es = () => document.documentElement.lang === 'es';
   const T = () => es() ? {
     title: 'Regístrate y recibe <em>10% de descuento</em>', join: 'Únete al Círculo de Aram Taj',
     more: 'Además, acceso anticipado a cada nuevo drop y un lugar en nuestra lista de espera de EE. UU.',
     email: 'Tu correo', cta: 'Regístrate aquí', sending: 'Enviando…', later: 'Quizá después', close: 'Cerrar',
-    bad: 'Escribe un correo válido.', fine: 'Un uso por clienta. Aram lo aplica cuando apartes tu pieza por WhatsApp.',
-    okTitle: 'Bienvenida <em>al Círculo</em>', okBody: 'Menciona tu código a Aram cuando apartes tu primera pieza. En este dispositivo, también lo agregamos a tu mensaje de WhatsApp.',
+    bad: 'Escribe un correo válido.', fine: 'Un uso por clienta, en tu primera compra. Al pagar en línea con este correo se descuenta solo; por WhatsApp, Aram lo aplica.',
+    okTitle: 'Bienvenida <em>al Círculo</em>', okBody: 'Al pagar en línea con este correo, el 10% se descuenta solo en tu primera compra. Si apartas por WhatsApp, menciona tu código a Aram (en este dispositivo lo agregamos a tu mensaje).',
     codeLabel: 'Tu código', copy: 'Copiar código', copied: 'Copiado', shop: 'Ver las piezas',
     failTitle: 'No pudimos <em>guardar tu correo</em>', failBody: 'Mándaselo a Aram por WhatsApp y ella te agrega al Círculo.', failCta: 'Enviar por WhatsApp',
     waMsg: e => `Hola Aram, me gustaría unirme al Círculo de Aram Taj. Mi correo: ${e}`,
@@ -28,8 +29,8 @@
     title: 'Register &amp; receive <em>10% off</em>', join: 'Join the Aram Taj Circle',
     more: 'Plus a first look at every new drop and a place on our US waiting list.',
     email: 'Your email', cta: 'Register here', sending: 'Joining…', later: 'Maybe later', close: 'Close',
-    bad: 'Please enter a valid email.', fine: 'One use per client. Aram applies it when you claim your piece on WhatsApp.',
-    okTitle: 'Welcome <em>to the Circle</em>', okBody: 'Mention your code to Aram when you claim your first piece. On this device, we’ll also add it to your WhatsApp message.',
+    bad: 'Please enter a valid email.', fine: 'One use per client, on your first purchase. Pay online with this email and it comes off automatically; on WhatsApp, Aram applies it.',
+    okTitle: 'Welcome <em>to the Circle</em>', okBody: 'Pay online with this email and the 10% comes off your first purchase automatically. Claiming on WhatsApp? Mention your code to Aram (on this device we add it to your message).',
     codeLabel: 'Your code', copy: 'Copy code', copied: 'Copied', shop: 'Shop the pieces',
     failTitle: 'We couldn’t <em>save your email</em>', failBody: 'Send it to Aram on WhatsApp and she’ll add you to the Circle.', failCta: 'Send on WhatsApp',
     waMsg: e => `Hi Aram, I’d like to join the Aram Taj Circle. My email: ${e}`,
@@ -121,6 +122,7 @@
     } catch (x) { ok = false; }
     if (ok) {
       set(localStorage, K.joined, '1');
+      set(localStorage, K.email, email);
       view = 'ok';
       if (window.gtag) gtag('event', 'circle_join');
     } else view = 'fail';

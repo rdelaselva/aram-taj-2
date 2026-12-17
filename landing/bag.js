@@ -209,7 +209,7 @@
     if (!ids.length) return say(t.payBad);
     pay.busy = true; btn.disabled = true; say(t.going);
     try {
-      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, lang: es() ? 'es' : 'en' }) });
+      const r = await fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, lang: es() ? 'es' : 'en', email: (window.AramCircle && AramCircle.email && AramCircle.email()) || '' }) });
       const j = await r.json().catch(() => ({}));
       if (r.ok && j.url) { location.href = j.url; return; }
       say(r.status === 409 ? t.payBad : t.payErr);

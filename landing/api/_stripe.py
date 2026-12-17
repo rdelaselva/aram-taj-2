@@ -180,7 +180,7 @@ def pieces(ids, origin=None):
 
 
 # ---------- Crear el pago ----------
-def create_session(ids, origin, lang='en'):
+def create_session(ids, origin, lang='en', circle=''):
     ok, bad = pieces(ids, origin)
     if bad or not ok:
         return None, bad
@@ -220,22 +220,89 @@ def create_session(ids, origin, lang='en'):
         'phone_number_collection': {'enabled': True},
         'billing_address_collection': 'auto',
         'expires_at': int(time.time()) + 30 * 60,   # 30 min: una pieza única no se queda apartada en un pago abandonado
-        'metadata': {'pieces': piece_ids[:480], 'site': 'aramtaj'},
+        'metadata': {'pieces': piece_ids[:480], 'site': 'aramtaj', **({'circle': '1'} if circle else {})},
         'payment_intent_data': {'metadata': {'pieces': piece_ids[:480]}, 'description': ('Aram Taj — ' + piece_ids)[:300]},
     }
     # Cliente con su idioma: Stripe manda el recibo y los datos de OXXO / transferencia en el idioma de la clienta
     # (preferred_locales). Las transferencias (SPEI) también necesitan un cliente.
+    # Círculo: el 10% va con el correo de la clienta, fijo en el pago (así la próxima compra ya cuenta como no-primera).
+    if circle:
+        try:
+            params['discounts'] = [{'coupon': circle_coupon()}]
+        except Exception as e:  # noqa: BLE001  — si el cupón falla, el pago sigue (sin descuento) en vez de romperse
+            print('circle: coupon failed:', e)
+            circle = ''
+            params['metadata'].pop('circle', None)
     try:
-        params['customer'] = call('POST', '/customers', {'preferred_locales': ['es-419' if es else 'en'],
+        params['customer'] = call('POST', '/customers', {'preferred_locales': ['es-419' if es else 'en'], **({'email': circle} if circle else {}),
                                                          'metadata': {'site': 'aramtaj', 'lang': 'es' if es else 'en'}})['id']
     except Exception as e:  # noqa: BLE001  — si falla, Checkout crea el cliente (recibo en el idioma por defecto)
         params['customer_creation'] = 'always'
+        if circle:
+            params['customer_email'] = circle
         print('stripe customer locale failed:', e)
     s = call('POST', '/checkout/sessions', params)
     return s, []
 
 
 # ---------- Confirmación (webhook) ----------
+# ---------- Círculo de Aram Taj: 10% automático en la primera compra ----------
+# Aplica si el correo de la clienta (el de su cuenta, o el que dejó en la tarjeta del Círculo en ese navegador)
+# está en la lista privada de suscriptoras Y ese correo nunca ha pagado en línea (se revisa en Stripe).
+# Las compras por WhatsApp no pasan por aquí: ahí Aram aplica el código BIJOUX10 a mano.
+CIRCLE_COUPON = 'CIRCLE10'
+_EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$')
+
+
+def circle_coupon():
+    """El cupón de 10% (una vez) existe en Stripe; si no, se crea solo."""
+    try:
+        call('GET', f'/coupons/{CIRCLE_COUPON}')
+    except ValueError:
+        call('POST', '/coupons', {'id': CIRCLE_COUPON, 'percent_off': 10, 'duration': 'once', 'name': 'Aram Taj Circle · 10%'},
+             idem='coupon-' + CIRCLE_COUPON)
+    return CIRCLE_COUPON
+
+
+def paid_before(email):
+    """¿Este correo ya pagó en línea alguna vez? Ante cualquier duda (error de Stripe) cuenta como sí: sin descuento."""
+    try:
+        q = urllib.parse.urlencode({'customer_details[email]': email, 'status': 'complete', 'limit': 100})
+        r = call('GET', f'/checkout/sessions?{q}')
+    except Exception as e:  # noqa: BLE001
+        print('circle: stripe lookup failed:', e)
+        return True
+    return any(x.get('payment_status') in ('paid', 'no_payment_required') for x in r.get('data', []))
+
+
+def circle_email(cookie, guest_email=''):
+    """Correo con derecho al 10% en esta compra, o '' si no aplica."""
+    cands = []
+    phone = core.user_from_cookie(cookie)
+    if phone:
+        try:
+            c = core.cust_find(core.cust_read()[0], phone)
+            if c and c.get('email'):
+                cands.append(c['email'])
+        except Exception as e:  # noqa: BLE001
+            print('circle: account lookup failed:', e)
+    g = str(guest_email or '').strip().lower()[:254]
+    if _EMAIL_RE.match(g):
+        cands.append(g)
+    cands = list(dict.fromkeys(e.strip().lower() for e in cands))
+    if not cands:
+        return ''
+    try:
+        subs = {e.get('email') for e in core.gh_private_read('subscribers.json')[0].get('entries', [])}
+    except Exception as e:  # noqa: BLE001
+        print('circle: subscriber list unavailable:', e)
+        return ''
+    for em in cands:
+        if em in subs and not paid_before(em):
+            return em
+    return ''
+
+
 def verify(payload, header, tolerance=300):
     secret = (os.environ.get('STRIPE_WEBHOOK_SECRET') or '').strip()
     if not secret:
@@ -305,7 +372,7 @@ def notify_sale(obj, ids, pending=False):
     head = 'Pedido con pago pendiente (OXXO / transferencia)' if pending else 'Nueva venta en aramtajvintage.com'
     lines = [head, ''] + [f'- {names.get(i, i)}' for i in sorted(ids)]
     if amount:
-        lines += ['', f"Total {'por pagar' if pending else 'pagado'} (con envío): {amount}"]
+        lines += ['', f"Total {'por pagar' if pending else 'pagado'} (con envío): {amount}" + (' · con 10% del Círculo' if (obj.get('metadata') or {}).get('circle') else '')]
     lines += ['La pieza queda APARTADA hasta que llegue el pago; si no llega, vuelve a estar disponible sola.' if pending
               else 'La pieza ya aparece como SOLD OUT. Datos de envío en Stripe > Payments.']
     url = 'https://api.callmebot.com/whatsapp.php?' + urllib.parse.urlencode({'phone': phone, 'text': '\n'.join(lines), 'apikey': key})

@@ -30,12 +30,13 @@ class handler(Base):
         if not ids:
             return self.send_json(400, {'error': 'Your bag is empty'})
         try:
-            s, bad = st.create_session(ids, origin(self), 'es' if body.get('lang') == 'es' else 'en')
+            circle = st.circle_email(self.headers.get('Cookie'), body.get('email'))
+            s, bad = st.create_session(ids, origin(self), 'es' if body.get('lang') == 'es' else 'en', circle)
         except Exception as e:  # noqa: BLE001
             return self.send_json(502, {'error': str(e)})
         if bad:
             return self.send_json(409, {'error': 'Some pieces cannot be paid online', 'pieces': bad})
-        return self.send_json(200, {'url': s['url']})
+        return self.send_json(200, {'url': s['url'], 'circle': bool(circle)})
 
     def webhook(self):
         n = int(self.headers.get('Content-Length') or 0)
