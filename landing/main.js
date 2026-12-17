@@ -528,8 +528,8 @@ function applyLang(l) {
   dispatchEvent(new Event('aram:lang'));
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
-let savedLang = 'en';
-try { savedLang = localStorage.getItem('lang') || 'en'; } catch (e) {}
+let savedLang = 'es';
+try { savedLang = localStorage.getItem('lang') || 'es'; } catch (e) {}
 applyLang(savedLang);
 
 /* video de "Made unhurried": vertical o horizontal según la forma del hueco; solo suena (en silencio) cuando se ve */

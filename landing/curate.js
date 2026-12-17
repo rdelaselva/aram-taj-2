@@ -19,8 +19,8 @@ function applyLang(l) {
   try { localStorage.setItem('lang', l); } catch (e) {}
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
-let saved = 'en';
-try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+let saved = 'es';
+try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
 applyLang(saved);
 
 const io = new IntersectionObserver(entries => entries.forEach(e => {

@@ -211,8 +211,8 @@ function applyLang(l) {
   renderGrid();
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
-let saved = 'en';
-try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+let saved = 'es';
+try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
 applyLang(saved);
 if (restoring) {
   let y = 0; try { y = +sessionStorage.getItem(posKey()) || 0; } catch (e) {}

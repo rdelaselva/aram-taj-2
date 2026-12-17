@@ -20,8 +20,8 @@ function applyLang(l) {
   dispatchEvent(new CustomEvent('aram:lang', { detail: l }));
 }
 document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
-let saved = 'en';
-try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+let saved = 'es';
+try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
 applyLang(saved);
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

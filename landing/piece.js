@@ -281,7 +281,7 @@ function splitTitle(p, es) {
     let ref = null; try { ref = document.referrer ? new URL(document.referrer) : null; } catch (x) {}
     if (ref && ref.origin === location.origin && history.length > 1 && !/\/piece\.html$/.test(ref.pathname)) { e.preventDefault(); history.back(); }
   });
-  let saved = 'en';
-  try { saved = localStorage.getItem('lang') || 'en'; } catch (e) {}
+  let saved = 'es';
+  try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
   applyLang(saved);
 })();
