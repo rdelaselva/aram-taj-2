@@ -210,9 +210,9 @@ function applyLang(l) {
   renderFilters();
   renderGrid();
 }
-document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('lang_pick', b.dataset.l); } catch (e) {} applyLang(b.dataset.l); }));
 let saved = 'es';
-try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
+try { saved = localStorage.getItem('lang_pick') || 'es'; } catch (e) {}
 applyLang(saved);
 if (restoring) {
   let y = 0; try { y = +sessionStorage.getItem(posKey()) || 0; } catch (e) {}

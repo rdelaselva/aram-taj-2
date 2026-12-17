@@ -198,8 +198,8 @@
     document.querySelectorAll('.jb-lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === l)));
     renderNew(); paintCounts(); splitQuote();
   }
-  document.querySelectorAll('.jb-lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+  document.querySelectorAll('.jb-lang button').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('lang_pick', b.dataset.l); } catch (e) {} applyLang(b.dataset.l); }));
   addEventListener('aram:fx', renderNew);
-  let saved = 'es'; try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
+  let saved = 'es'; try { saved = localStorage.getItem('lang_pick') || 'es'; } catch (e) {}
   applyLang(saved);
 })();

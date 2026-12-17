@@ -527,9 +527,9 @@ function applyLang(l) {
   try { localStorage.setItem('lang', l); } catch (e) {}
   dispatchEvent(new Event('aram:lang'));
 }
-document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('lang_pick', b.dataset.l); } catch (e) {} applyLang(b.dataset.l); }));
 let savedLang = 'es';
-try { savedLang = localStorage.getItem('lang') || 'es'; } catch (e) {}
+try { savedLang = localStorage.getItem('lang_pick') || 'es'; } catch (e) {}
 applyLang(savedLang);
 
 /* video de "Made unhurried": vertical o horizontal según la forma del hueco; solo suena (en silencio) cuando se ve */

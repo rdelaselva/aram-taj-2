@@ -276,12 +276,12 @@ function splitTitle(p, es) {
     try { localStorage.setItem('lang', l); } catch (e) {}
     renderGallery(); renderInfo(); syncBar();
   }
-  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => applyLang(b.dataset.l)));
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('lang_pick', b.dataset.l); } catch (e) {} applyLang(b.dataset.l); }));
   $('pc-back').addEventListener('click', e => {
     let ref = null; try { ref = document.referrer ? new URL(document.referrer) : null; } catch (x) {}
     if (ref && ref.origin === location.origin && history.length > 1 && !/\/piece\.html$/.test(ref.pathname)) { e.preventDefault(); history.back(); }
   });
   let saved = 'es';
-  try { saved = localStorage.getItem('lang') || 'es'; } catch (e) {}
+  try { saved = localStorage.getItem('lang_pick') || 'es'; } catch (e) {}
   applyLang(saved);
 })();
