@@ -501,6 +501,11 @@ input::placeholder,textarea::placeholder{color:#7c6a6f}
 .sl-lang button{padding:5px 12px;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--mute);background:none;border:0;cursor:pointer}
 .sl-lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
 .sale-dlg .sl-lang{position:absolute;top:16px;left:18px}
+.cur-t{flex:none;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;margin-right:6px;border:1px solid var(--line);border-radius:99px;background:#fff;font:600 12px/1 var(--sans);letter-spacing:.06em;color:var(--gold-text,#8a6d2f);cursor:pointer}
+.cur-t i{font-style:normal;font-size:11px;opacity:.6}
+.price .cur-t{position:absolute;left:0;top:50%;transform:translateY(-50%);margin:0;z-index:1}
+.price:has(.cur-t) input{padding-left:80px!important}
+.cur-t:hover{border-color:var(--ink)}
 .sale-dlg h3{margin-top:22px}
 /* Subscribers como lista de invitados */
 .gl-tools{display:flex;gap:10px;align-items:center;max-width:520px;margin:0 auto 18px}
@@ -1374,7 +1379,20 @@ const fmtCur = (n, cur) => cur === 'mxn' ? '$' + Math.round(n || 0).toLocaleStri
 const curSym = cur => cur === 'mxn' ? 'MX$' : 'US$';
 const conv = (n, from, to, fx) => { n = Number(n) || 0; if (from === to || !fx) return n; return to === 'mxn' ? n * fx : n / fx; };
 const tidy = (n, cur) => cur === 'mxn' ? Math.round(n) : Math.round(n * 100) / 100;
-const entryAmt = (e, f, cur) => conv(e[f], e.cur || 'usd', cur, e.fx || fxRate);
+// cada monto con su propia moneda: precio = cur, costo = costCur, envío = deliveryCur
+const fieldCur = (e, f) => (f === 'price' ? e.cur : e[f + 'Cur']) || e.cur || 'usd';
+const entryAmt = (e, f, cur) => conv(e[f], fieldCur(e, f), cur, e.fx || fxRate);
+// la última moneda usada para costo y envío se recuerda (Aram suele pagar las piezas en pesos)
+const lastCur = f => { try { const c = localStorage.getItem('adm_cur_' + f); return c === 'mxn' || c === 'usd' ? c : ''; } catch (e) { return ''; } };
+const curBtn = (f, curs) => fxRate ? `<button type="button" class="cur-t" data-cur="${f}" title="${saleLang === 'es' ? 'Cambiar moneda (USD / MXN)' : 'Switch currency (USD / MXN)'}">${curSym(curs[f])}<i aria-hidden="true">⇄</i></button>` : '<b>US$</b>';
+function wireCur(d, curs, readVals, redraw, fx) {
+  d.querySelectorAll('[data-cur]').forEach(b => b.onclick = () => {
+    const f = b.dataset.cur, v = readVals(), to = curs[f] === 'mxn' ? 'usd' : 'mxn';
+    if (String(v[f]).trim() !== '') v[f] = tidy(conv(num(v[f]), curs[f], to, fx), to);
+    curs[f] = to; if (f !== 'price') { try { localStorage.setItem('adm_cur_' + f, to); } catch (e) {} }
+    redraw(v); const i = d.querySelector(`[name=${f}]`); if (i) i.focus();
+  });
+}
 const listMxn = usd => Math.round(Number(usd) * fxRate / 10) * 10;   // mismo redondeo a 10 pesos que el sitio
 // nombre de la pieza en el idioma elegido (la venta guarda el nombre en inglés; el español sale del catálogo)
 const saleName = (id, en) => saleLang === 'es' ? (((data && data.catalog || []).find(x => x.id === id) || {}).es || en) : en;
@@ -1405,19 +1423,19 @@ async function saveLedger(msg = SL().saved) {
   } catch (e) { status(e.message, 'err'); }
 }
 // al cambiar EN/ES con la ventana abierta, lo ya escrito pasa a la otra moneda
-function swapCur(v, from, to, fx) { if (from === to || !fx) return; ['price', 'cost', 'delivery'].forEach(f => { if (String(v[f]).trim() !== '') v[f] = tidy(conv(num(v[f]), from, to, fx), to); }); }
+function swapCur(v, from, to, fx, fields = ['price', 'cost', 'delivery']) { if (from === to || !fx) return; fields.forEach(f => { if (String(v[f]).trim() !== '') v[f] = tidy(conv(num(v[f]), from, to, fx), to); }); }
 function askSale(it, already = false) {   // already = la pieza ya se guardó como vendida (desde la ficha)
   const prev = ledger.entries.find(e => e.pieceId === it.id);
   const d = document.createElement('dialog');
   d.className = 'sale-dlg';
-  let cur = viewCur();
-  const form = (vals) => { const t = SL(), sym = curSym(cur); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  const curs = { price: viewCur(), cost: (fxRate && lastCur('cost')) || viewCur(), delivery: (fxRate && lastCur('delivery')) || viewCur() };
+  const form = (vals) => { const t = SL(); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     ${slSwitch()}
     <h3>${t.sold}: <em>${esc(saleName(it.id, it.en) || 'piece')}</em></h3>
     <p class="hint">${t.private}</p>
-    <label>${t.price} <span class="price"><b>${sym}</b><input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
-    <label>${t.cost} <span class="price"><b>${sym}</b><input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
-    <label>${t.delivery} <span class="price"><b>${sym}</b><input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
+    <label>${t.price} <span class="price">${curBtn('price', curs)}<input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
+    <label>${t.cost} <span class="price">${curBtn('cost', curs)}<input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
+    <label>${t.delivery} <span class="price">${curBtn('delivery', curs)}<input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
     <label>${t.date} <input name="date" type="date" value="${esc(vals.date)}"></label>
     <label>${t.note} <input type="text" name="note" value="${esc(vals.note)}" placeholder="${t.notePh}"></label>
     <div class="sale-dlg__btns"><button type="button" class="ghost plain" data-cancel>${t.cancel}</button><button value="skip" type="submit" class="ghost">${t.skip}</button><button value="ok" type="submit" class="dark">${t.mark}</button></div>
@@ -1426,10 +1444,12 @@ function askSale(it, already = false) {   // already = la pieza ya se guardó co
   const wire = () => {
     mountDate(d);
     d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel'));
-    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); const to = viewCur(); swapCur(v, cur, to, prev && prev.fx || fxRate); cur = to; d.innerHTML = form(v); wire(); });
+    const fx = (prev && prev.fx) || fxRate;
+    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); if (curs.price !== viewCur()) { swapCur(v, curs.price, viewCur(), fx, ['price']); curs.price = viewCur(); } d.innerHTML = form(v); wire(); });
+    wireCur(d, curs, readVals, v => { d.innerHTML = form(v); wire(); }, fx);
   };
-  const pre = f => prev ? (prev[f] ? tidy(entryAmt(prev, f, cur), cur) : '') : '';
-  d.innerHTML = form({ price: prev ? pre('price') : (num(it.price) ? (cur === 'mxn' ? listMxn(it.price) : it.price) : ''), cost: pre('cost'), delivery: pre('delivery'), date: prev ? prev.date : today(), note: prev ? prev.note : '' });
+  const pre = f => prev ? (prev[f] ? tidy(entryAmt(prev, f, curs[f]), curs[f]) : '') : '';
+  d.innerHTML = form({ price: prev ? pre('price') : (num(it.price) ? (curs.price === 'mxn' ? listMxn(it.price) : it.price) : ''), cost: pre('cost'), delivery: pre('delivery'), date: prev ? prev.date : today(), note: prev ? prev.note : '' });
   document.body.appendChild(d);
   wire();
   d.addEventListener('close', async () => {
@@ -1444,7 +1464,7 @@ function askSale(it, already = false) {   // already = la pieza ya se guardó co
     }
     if (v === 'ok') {
       const e = prev || { id: 's' + Date.now().toString(36), pieceId: it.id };
-      Object.assign(e, { name: it.en, img: it.img, price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || today(), note: (vals.note || '').trim(), cur, fx: (prev && prev.fx) || fxRate });
+      Object.assign(e, { name: it.en, img: it.img, price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || today(), note: (vals.note || '').trim(), cur: curs.price, costCur: curs.cost, deliveryCur: curs.delivery, fx: (prev && prev.fx) || fxRate });
       if (!prev) ledger.entries.push(e);
       await saveLedger(t.added);
     }
@@ -1531,13 +1551,13 @@ function editSale(e, p) {
   if (!e) return;
   const d = document.createElement('dialog');
   d.className = 'sale-dlg';
-  let cur = viewCur();
-  const form = (vals) => { const t = SL(), sym = curSym(cur); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  const curs = fxRate ? { price: fieldCur(e, 'price'), cost: fieldCur(e, 'cost'), delivery: fieldCur(e, 'delivery') } : { price: 'usd', cost: 'usd', delivery: 'usd' };
+  const form = (vals) => { const t = SL(); return `<form method="dialog"><button type="button" class="dlg-x" data-cancel aria-label="${t.close}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     ${slSwitch()}
     <h3>${t.sale}: <em>${esc(saleName(e.pieceId, e.name) || 'piece')}</em></h3>
-    <label>${t.price} <span class="price"><b>${sym}</b><input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
-    <label>${t.cost} <span class="price"><b>${sym}</b><input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
-    <label>${t.delivery} <span class="price"><b>${sym}</b><input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
+    <label>${t.price} <span class="price">${curBtn('price', curs)}<input type="text" name="price" inputmode="decimal" value="${esc(vals.price)}"></span></label>
+    <label>${t.cost} <span class="price">${curBtn('cost', curs)}<input type="text" name="cost" inputmode="decimal" value="${esc(vals.cost)}" placeholder="0"></span></label>
+    <label>${t.delivery} <span class="price">${curBtn('delivery', curs)}<input type="text" name="delivery" inputmode="decimal" value="${esc(vals.delivery)}" placeholder="0"></span></label>
     <label>${t.date} <input name="date" type="date" value="${esc(vals.date)}"></label>
     <label>${t.note} <input type="text" name="note" value="${esc(vals.note)}" placeholder="${t.notePh}"></label>
     <div class="sale-dlg__btns"><button value="del" type="submit" class="ghost danger-link">${t.remove}</button><button type="button" class="ghost" data-cancel>${t.cancel}</button><button value="ok" type="submit" class="dark">${t.save}</button></div>
@@ -1546,9 +1566,10 @@ function editSale(e, p) {
   const wire = () => {
     mountDate(d);
     d.querySelectorAll('[data-cancel]').forEach(b => b.onclick = () => d.close('cancel'));
-    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); const to = viewCur(); swapCur(v, cur, to, e.fx || fxRate); cur = to; d.innerHTML = form(v); wire(); renderAccounts(p); });
+    d.querySelectorAll('[data-sl]').forEach(b => b.onclick = () => { const v = readVals(); setSaleLang(b.dataset.sl); d.innerHTML = form(v); wire(); renderAccounts(p); });
+    wireCur(d, curs, readVals, v => { d.innerHTML = form(v); wire(); }, e.fx || fxRate);
   };
-  const pre = f => e[f] ? tidy(entryAmt(e, f, cur), cur) : '';
+  const pre = f => e[f] ? tidy(entryAmt(e, f, curs[f]), curs[f]) : '';
   d.innerHTML = form({ price: pre('price'), cost: pre('cost'), delivery: pre('delivery'), date: e.date, note: e.note || '' });
   document.body.appendChild(d);
   wire();
@@ -1561,7 +1582,7 @@ function editSale(e, p) {
       ledger.entries = ledger.entries.filter(x => x !== e); renderAccounts(p); return saveLedger(t.removed);
     }
     if (v !== 'ok') return;
-    Object.assign(e, { price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || e.date, note: vals.note.trim(), cur, fx: e.fx || fxRate });
+    Object.assign(e, { price: num(vals.price), cost: num(vals.cost), delivery: num(vals.delivery), date: vals.date || e.date, note: vals.note.trim(), cur: curs.price, costCur: curs.cost, deliveryCur: curs.delivery, fx: e.fx || fxRate });
     renderAccounts(p); saveLedger(t.updated);
   });
   d.addEventListener('click', ev => { if (ev.target === d) d.close('cancel'); }); d.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.tagName === 'INPUT') { ev.preventDefault(); d.close('ok'); } });   // Enter = el botón principal

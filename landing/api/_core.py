@@ -782,7 +782,9 @@ def clean_ledger(data):
                     'img': str(e.get('img', ''))[:200], 'date': str(e.get('date', ''))[:10], 'price': num(e.get('price')),
                     'cost': num(e.get('cost')), 'delivery': num(e.get('delivery')), 'note': str(e.get('note', ''))[:300],
                     # moneda en que se capturó la venta y el tipo de cambio de ese día (sin "cur" = dólares, como antes)
-                    'cur': 'mxn' if e.get('cur') == 'mxn' else 'usd', 'fx': max(0.0, min(num(e.get('fx')), 1000.0))})
+                    'cur': 'mxn' if e.get('cur') == 'mxn' else 'usd', 'fx': max(0.0, min(num(e.get('fx')), 1000.0)),
+                    # el costo y el envío pueden ir en otra moneda que el precio (p. ej. Aram compra en pesos)
+                    **{k: e[k] for k in ('costCur', 'deliveryCur') if e.get(k) in ('usd', 'mxn')}})
     return {'entries': out}
 
 
