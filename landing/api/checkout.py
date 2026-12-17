@@ -10,7 +10,7 @@ import _stripe as st
 def origin(h):
     host = (h.headers.get('X-Forwarded-Host') or h.headers.get('Host') or '').split(',')[0].strip()
     if not re.fullmatch(r'[A-Za-z0-9.-]+(:\d+)?', host):
-        host = 'aram-taj-2.vercel.app'
+        host = 'aramtajvintage.com'
     proto = 'http' if host.startswith(('localhost', '127.0.0.1')) else 'https'
     return f'{proto}://{host}'
 
